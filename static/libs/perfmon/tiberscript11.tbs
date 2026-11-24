@@ -1,0 +1,52 @@
+monitorUseKey(name) = function
+  system.monitor.useKey(name)
+end
+
+monitorShow() = function
+  system.monitor.show()
+end
+
+monitorHide() = function
+  system.monitor.hide()
+end
+
+monitorToggle() = function
+  system.monitor.toggle()
+end
+
+monitorVisible() = function
+  return system.monitor.visible() == 1
+end
+
+monitorFps() = function
+  return system.monitor.fps()
+end
+
+monitorLow() = function
+  return system.monitor.low()
+end
+
+monitorScreen() = function
+  return system.monitor.screen()
+end
+
+monitorDropped() = function
+  return system.monitor.dropped()
+end
+
+monitorNote(name, value) = function
+  system.monitor.note(name, value)
+end
+
+PerfMonitor = data
+  useKey = monitorUseKey
+  show = monitorShow
+  hide = monitorHide
+  toggle = monitorToggle
+  visible = monitorVisible
+  fps = monitorFps
+  low = monitorLow
+  screen = monitorScreen
+  dropped = monitorDropped
+  note = monitorNote
+end

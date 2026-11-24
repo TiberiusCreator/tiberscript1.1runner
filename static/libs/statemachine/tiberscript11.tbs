@@ -1,0 +1,26 @@
+StateMachine = class
+  init(first) = function
+    this.state = first
+    this.last = ""
+    this.frames = 0
+  end
+  go(name) = function
+    if name == this.state then return false end
+    this.last = this.state
+    this.state = name
+    this.frames = 0
+    return true
+  end
+  is(name) = function
+    return this.state == name
+  end
+  tick() = function
+    this.frames += 1
+  end
+  justEntered() = function
+    return this.frames == 0
+  end
+  seconds() = function
+    return this.frames / 60
+  end
+end

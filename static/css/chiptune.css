@@ -1,0 +1,773 @@
+#sample-editor-content.chip-host,
+#music-editor-content.chip-host,
+.chip-host {
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.chip-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #181C20;
+  color: rgba(255,255,255,.9);
+  font: 13px/1.35 "Source Sans Pro", Verdana, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+  container-name: chip;
+}
+
+.chip-panel input, .chip-panel select, .chip-panel textarea { user-select: text; -webkit-user-select: text; }
+
+
+.chip-topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 6px 0 0;
+  background: hsl(200,30%,24%);
+  border-bottom: solid 2px rgba(0,0,0,.35);
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.chip-topbar::-webkit-scrollbar { display: none; }
+
+.chip-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: rgba(0,0,0,.25);
+  font-family: Ubuntu, "Source Sans Pro", sans-serif;
+  font-size: 14px;
+  color: #fff;
+  flex: none;
+}
+.chip-badge i { color: hsl(160,60%,62%); font-size: 16px; }
+.chip-badge small {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: hsl(160,50%,40%);
+  color: #fff;
+  letter-spacing: .3px;
+}
+
+.chip-sep { width: 1px; height: 24px; background: rgba(255,255,255,.12); margin: 0 4px; flex: none; }
+.chip-spacer { flex: 1; min-width: 4px; }
+
+.chip-bar-btn {
+  flex: none;
+  width: 32px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: hsl(160,50%,40%);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background .1s;
+}
+.chip-bar-btn:hover { background: hsl(160,50%,50%); }
+.chip-bar-btn:active { background: hsl(160,50%,32%); }
+.chip-bar-btn.plain { background: rgba(255,255,255,.1); }
+.chip-bar-btn.plain:hover { background: rgba(255,255,255,.2); }
+.chip-bar-btn.toggle { background: rgba(255,255,255,.1); color: rgba(255,255,255,.55); }
+.chip-bar-btn.toggle.on { background: hsl(200,50%,50%); color: #fff; }
+.chip-bar-btn.playing { background: hsl(0,50%,50%); }
+.chip-bar-btn.disabled { opacity: .35; pointer-events: none; }
+
+.chip-clock {
+  flex: none;
+  font: 15px "Ubuntu Mono", monospace;
+  color: #bff5d8;
+  background: rgba(0,0,0,.35);
+  border-radius: 4px;
+  padding: 5px 9px;
+  min-width: 118px;
+  text-align: center;
+  letter-spacing: .5px;
+}
+
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.1);
+  color: rgba(255,255,255,.9);
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font: 13px "Source Sans Pro", Verdana, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip-btn:hover { background: rgba(255,255,255,.2); }
+.chip-btn:active { background: rgba(255,255,255,.28); }
+.chip-btn:disabled { opacity: .45; cursor: default; }
+.chip-btn i { font-size: 12px; }
+.chip-btn.small { padding: 3px 7px; font-size: 12px; }
+.chip-btn.primary, .chip-btn.save {
+  background: hsl(160,50%,40%);
+  color: #fff;
+  font-weight: 600;
+}
+.chip-btn.primary:hover, .chip-btn.save:hover { background: hsl(160,50%,50%); }
+.chip-btn.blue { background: hsl(200,50%,45%); color: #fff; }
+.chip-btn.blue:hover { background: hsl(200,50%,55%); }
+.chip-btn.danger:hover { background: hsl(0,50%,50%); color: #fff; }
+.chip-btn.active { background: hsl(200,50%,50%); color: #fff; }
+.chip-btn.wide { justify-content: center; width: 100%; }
+
+.chip-btn.save {
+  height: 30px;
+  padding: 0 14px;
+}
+
+
+.chip-tool-col {
+  flex: none;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  gap: 4px;
+  background: rgba(0,0,0,.2);
+}
+
+.chip-tool-btn {
+  width: 46px;
+  border-radius: 5px;
+  background: rgba(255,255,255,.1);
+  padding: 8px 0 5px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 14px;
+  color: rgba(255,255,255,.85);
+}
+.chip-tool-btn i { display: block; font-size: 17px; margin-bottom: 3px; }
+.chip-tool-btn:hover { background: rgba(255,255,255,.2); }
+.chip-tool-btn.selected, .chip-tool-btn:active {
+  background: rgba(255,255,255,.85);
+  color: rgba(0,0,0,.8);
+}
+
+
+.chip-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-field.wide { display: flex; justify-content: space-between; width: 100%; }
+.chip-field.wide .chip-slider { flex: 1; max-width: 150px; }
+
+.chip-field-label {
+  color: rgba(255,255,255,.55);
+  font-size: 12px;
+}
+.chip-field-label.strong {
+  color: rgba(255,255,255,.8);
+  font-weight: 600;
+  margin: 8px 0 4px;
+  display: block;
+}
+
+.chip-number, .chip-text, .chip-select, .chip-panel textarea {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  padding: 4px 6px;
+  font: 13px "Source Sans Pro", Verdana, sans-serif;
+  outline: none;
+}
+.chip-number:focus, .chip-text:focus, .chip-select:focus { background: rgba(255,255,255,.22); }
+.chip-select option { background: #22303a; color: #fff; }
+.chip-number { width: 54px; font-family: "Ubuntu Mono", monospace; }
+.chip-text { width: 120px; }
+.chip-text.name {
+  width: 130px;
+  background: rgba(255,255,255,.35);
+  color: #111;
+  font-size: 14px;
+}
+.chip-text.name:focus { background: rgba(255,255,255,.55); }
+.chip-select { padding: 4px 4px; }
+
+.chip-number::-webkit-inner-spin-button { opacity: .5; }
+
+.chip-slider { display: inline-flex; align-items: center; gap: 6px; }
+.chip-slider input[type=range] { width: 100%; accent-color: hsl(160,50%,50%); }
+.chip-slider-value { font: 12px "Ubuntu Mono", monospace; min-width: 22px; text-align: right; color: rgba(255,255,255,.75); }
+
+.chip-check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: rgba(255,255,255,.8); font-size: 12px; }
+.chip-check input { accent-color: hsl(160,50%,50%); margin: 0; }
+
+.chip-seg { display: inline-flex; background: rgba(0,0,0,.3); border-radius: 4px; padding: 2px; gap: 2px; flex: none; }
+.chip-seg-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 3px; cursor: pointer;
+  color: rgba(255,255,255,.6); font-size: 12px;
+}
+.chip-seg-item:hover { color: #fff; background: rgba(255,255,255,.08); }
+.chip-seg-item.active { background: hsl(200,50%,50%); color: #fff; }
+
+.chip-note-name { color: hsl(160,60%,65%); font: 12px "Ubuntu Mono", monospace; min-width: 30px; }
+.chip-dim { color: rgba(255,255,255,.45); font-size: 11px; }
+
+.chip-hint {
+  color: rgba(255,255,255,.42);
+  font-size: 11.5px;
+  line-height: 1.45;
+  display: block;
+  margin-top: 6px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.chip-row.wrap { flex-wrap: wrap; }
+.chip-row.tight { gap: 3px; }
+.chip-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.chip-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.chip-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.chip-text.chip-describe-text { width: 100%; box-sizing: border-box; }
+.chip-understood { margin-top: 4px; }
+.chip-understood .chip-hint { margin-top: 2px; }
+.chip-seg.wide { display: flex; width: 100%; box-sizing: border-box; }
+.chip-seg.wide .chip-seg-item { flex: 1; text-align: center; justify-content: center; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.chip-shape { display: flex; flex-direction: column; gap: 2px; }
+.chip-shape .chip-field.wide .chip-slider { max-width: none; }
+.chip-history.chip-pick { margin-top: 6px; grid-template-columns: 1fr 1fr 1fr; }
+.chip-history.chip-pick:empty { display: none; }
+
+
+.chip-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.chip-explorer {
+  flex: none;
+  width: 190px;
+  background: rgba(0,0,0,.25);
+  border-right: solid 2px rgba(0,0,0,.3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+}
+
+.chip-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #181C20;
+}
+
+.chip-side {
+  flex: none;
+  width: 300px;
+  display: flex;
+  background: rgba(0,0,0,.25);
+  border-left: solid 2px rgba(0,0,0,.3);
+  min-height: 0;
+}
+.chip-side-body {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px 16px;
+}
+.chip-panel.no-explorer .chip-explorer, .chip-panel.no-side .chip-side { display: none; }
+
+.chip-statusbar {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  background: rgba(0,0,0,.35);
+  color: rgba(255,255,255,.6);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.chip-status { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.chip-status.bad { color: hsl(0,70%,70%); }
+.chip-status.good { color: hsl(160,60%,65%); }
+.chip-status-right { color: rgba(255,255,255,.4); font-family: "Ubuntu Mono", monospace; }
+
+
+.chip-section { margin-bottom: 10px; }
+.chip-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: Ubuntu, "Source Sans Pro", sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: rgba(255,255,255,.75);
+  padding: 5px 2px 5px;
+  border-bottom: solid 1px rgba(255,255,255,.1);
+  margin-bottom: 6px;
+}
+.chip-section-title i { color: hsl(160,55%,60%); width: 14px; text-align: center; }
+.chip-section-title.collapsible { cursor: pointer; }
+.chip-section-title .chip-chevron { margin-left: auto; color: rgba(255,255,255,.4); transition: transform .15s; }
+.chip-section.closed .chip-chevron { transform: rotate(-90deg); }
+.chip-section.closed .chip-section-body { display: none; }
+
+.chip-panel-title {
+  font-family: Ubuntu, "Source Sans Pro", sans-serif;
+  font-size: 16px;
+  color: #fff;
+  margin: 2px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip-panel-title i { color: hsl(160,55%,60%); }
+
+
+.chip-list { display: flex; flex-direction: column; gap: 3px; }
+
+.chip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: hsl(200,20%,20%);
+  box-shadow: 0 0 3px 0 rgba(0,0,0,.6);
+  cursor: pointer;
+  border: solid 1px transparent;
+  min-height: 24px;
+}
+.chip-item:hover { background: hsl(200,20%,25%); }
+.chip-item.active { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.18); }
+
+.chip-swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+
+.chip-chipbadge {
+  font: 9.5px Ubuntu, sans-serif;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0,0,0,.35);
+  color: rgba(255,255,255,.7);
+  flex: none;
+}
+
+.chip-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+input.chip-item-name {
+  background: rgba(255,255,255,.2);
+  border: none;
+  color: #fff;
+  font: inherit;
+  padding: 0 3px;
+  border-radius: 2px;
+  outline: none;
+}
+
+.chip-item-index { color: rgba(255,255,255,.35); font: 11px "Ubuntu Mono", monospace; }
+
+
+.chip-tabs { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 6px; }
+.chip-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px 4px 0 0;
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.65);
+  cursor: pointer;
+  border-bottom: solid 2px transparent;
+}
+.chip-tab:hover { background: rgba(255,255,255,.14); color: #fff; }
+.chip-tab.active { background: rgba(255,255,255,.16); color: #fff; border-bottom-color: hsl(160,55%,55%); }
+.chip-tab i { font-size: 11px; }
+
+
+.chip-instrument { display: flex; flex-direction: column; gap: 4px; }
+.chip-env { position: relative; }
+.chip-env-canvas {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.chip-env-readout {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font: 11px "Ubuntu Mono", monospace;
+  color: rgba(255,255,255,.65);
+  pointer-events: none;
+  background: rgba(0,0,0,.35);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.chip-env-readout:empty { display: none; }
+.chip-env-tools { justify-content: space-between; }
+.chip-presets { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip-extras { display: flex; flex-direction: column; gap: 2px; }
+
+.chip-fm-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.chip-fm-col { display: flex; flex-direction: column; gap: 3px; }
+.chip-fm-col .chip-field-label { font-size: 11px; }
+
+.chip-sample-list { display: flex; flex-direction: column; gap: 2px; max-height: 150px; overflow-y: auto; }
+.chip-sample { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.06); border-radius: 3px; padding: 2px 4px; }
+.chip-sample-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-map { display: flex; flex-direction: column; gap: 1px; max-height: 220px; overflow-y: auto; }
+.chip-map-row { display: flex; align-items: center; gap: 5px; padding: 1px 3px; border-radius: 2px; }
+.chip-map-row.black { background: rgba(0,0,0,.25); }
+.chip-map-row .chip-select { flex: 1; min-width: 0; }
+.chip-map-row .chip-number { width: 40px; }
+
+
+.chip-keyboard { display: block; width: 100%; border-radius: 4px; cursor: pointer; }
+
+
+.chip-seq-wrap {
+  flex: none;
+  position: relative;
+  border-bottom: solid 2px rgba(0,0,0,.4);
+  background: #15191d;
+  overflow: hidden;
+}
+.chip-seq { display: block; cursor: pointer; }
+.chip-seq-resize {
+  position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; cursor: ns-resize; z-index: 2;
+}
+
+.chip-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.chip-roll, .chip-tracker-grid { display: block; outline: none; }
+.chip-roll { cursor: crosshair; }
+.chip-roll.moving { cursor: move; }
+.chip-roll.resizing { cursor: ew-resize; }
+
+.chip-view-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 3;
+}
+.chip-round-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: hsl(160,50%,40%); color: #fff; cursor: pointer; font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5);
+}
+.chip-round-btn:hover { background: hsl(160,50%,50%); }
+
+
+.chip-fx-grid { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 6px; align-items: center; }
+.chip-fx-grid .chip-number { width: 58px; }
+.chip-fx-grid .chip-select { max-width: 110px; }
+.chip-fx-code { font: 11px "Ubuntu Mono", monospace; color: hsl(45,90%,65%); background: rgba(0,0,0,.3); border-radius: 2px; padding: 0 4px; text-align: center; }
+.chip-fx-clear { color: rgba(255,255,255,.35); cursor: pointer; padding: 0 3px; }
+.chip-fx-clear:hover { color: hsl(0,70%,70%); }
+
+
+.chip-toolcard {
+  background: rgba(255,255,255,.05);
+  border-radius: 5px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+}
+.chip-toolcard-head { display: flex; align-items: center; gap: 7px; font-weight: 600; margin-bottom: 4px; }
+.chip-toolcard-head i { color: hsl(45,90%,62%); width: 14px; text-align: center; }
+.chip-toolcard .chip-row { margin: 2px 0; }
+
+
+.chip-compose { display: flex; flex-direction: column; gap: 5px; }
+.chip-compose .chip-field { justify-content: space-between; display: flex; }
+.chip-compose .chip-select { min-width: 150px; }
+.chip-reroll { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.chip-reroll .chip-btn { justify-content: center; padding: 4px 2px; font-size: 12px; }
+.chip-compose-info {
+  font: 12px "Ubuntu Mono", monospace;
+  color: hsl(160,60%,70%);
+  background: rgba(0,0,0,.3);
+  border-radius: 4px;
+  padding: 6px 8px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+
+.chip-mixer { display: flex; flex-direction: column; gap: 3px; }
+.chip-mix-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.chip-mix-name { width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-meter { flex: 1; height: 8px; background: rgba(0,0,0,.4); border-radius: 2px; overflow: hidden; }
+.chip-meter > div { height: 100%; width: 0; background: linear-gradient(90deg, hsl(160,60%,45%), hsl(60,80%,55%) 80%, hsl(0,70%,55%)); transition: width .05s linear; }
+.chip-ms { display: inline-flex; gap: 2px; }
+.chip-ms span {
+  width: 18px; height: 16px; border-radius: 3px; font: 600 10px Ubuntu, sans-serif;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); cursor: pointer;
+}
+.chip-ms span.m.on { background: hsl(0,55%,50%); color: #fff; }
+.chip-ms span.s.on { background: hsl(45,85%,50%); color: #222; }
+.chip-scope { display: block; width: 100%; border-radius: 4px; }
+
+
+.chip-menu {
+  position: fixed;
+  z-index: 100000;
+  min-width: 200px;
+  background: hsl(200,25%,18%);
+  border-radius: 5px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  padding: 4px;
+  font: 13px "Source Sans Pro", Verdana, sans-serif;
+  color: rgba(255,255,255,.9);
+}
+.chip-menu-item { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+.chip-menu-item i { width: 14px; text-align: center; color: hsl(160,55%,60%); }
+.chip-menu-item:hover { background: hsl(200,50%,45%); }
+.chip-menu-item.disabled { opacity: .4; cursor: default; }
+.chip-menu-item.disabled:hover { background: none; }
+.chip-menu-hint { margin-left: auto; color: rgba(255,255,255,.4); font: 11px "Ubuntu Mono", monospace; padding-left: 14px; }
+.chip-menu-sep { height: 1px; background: rgba(255,255,255,.1); margin: 4px 2px; }
+
+
+.chip-sfx-left {
+  flex: none;
+  width: 250px;
+  background: rgba(0,0,0,.25);
+  border-right: solid 2px rgba(0,0,0,.3);
+  overflow-y: auto;
+  padding: 8px;
+}
+.chip-sfx-center {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+}
+.chip-sfx-right {
+  flex: none;
+  width: 230px;
+  background: rgba(0,0,0,.25);
+  border-left: solid 2px rgba(0,0,0,.3);
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.chip-gen-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.chip-gen {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px;
+  background: hsl(200,20%,20%);
+  box-shadow: 0 0 3px 0 rgba(0,0,0,.5);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: rgba(255,255,255,.88);
+  border: solid 1px transparent;
+}
+.chip-gen i { color: hsl(160,55%,60%); width: 14px; text-align: center; font-size: 11px; }
+.chip-gen:hover { background: hsl(160,40%,28%); }
+.chip-gen.active { border-color: hsl(160,55%,55%); background: hsl(160,40%,26%); }
+
+.chip-layers { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+.chip-layer-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 9px; border-radius: 4px;
+  background: hsl(200,20%,20%); cursor: pointer; font-size: 12.5px;
+  border: solid 1px transparent;
+}
+.chip-layer-tab.active { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.16); }
+.chip-layer-tab.muted { opacity: .45; text-decoration: line-through; }
+.chip-layer-tab .fa-eye, .chip-layer-tab .fa-eye-slash, .chip-layer-tab .fa-times { opacity: .55; font-size: 11px; }
+.chip-layer-tab .fa-eye:hover, .chip-layer-tab .fa-eye-slash:hover, .chip-layer-tab .fa-times:hover { opacity: 1; }
+
+.chip-card {
+  background: rgba(255,255,255,.04);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.chip-card-title {
+  font-family: Ubuntu, "Source Sans Pro", sans-serif;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .6px;
+  color: rgba(255,255,255,.7); margin-bottom: 6px; display: flex; align-items: center; gap: 7px;
+}
+.chip-card-title i { color: hsl(160,55%,60%); }
+
+.chip-wave { display: block; width: 100%; border-radius: 4px; cursor: pointer; }
+
+.chip-history { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px; }
+.chip-history canvas {
+  width: 100%; height: 30px; border-radius: 3px; cursor: pointer;
+  background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.chip-history canvas.active { box-shadow: inset 0 0 0 1px hsl(160,55%,55%); }
+
+.chip-code {
+  font: 12.5px "Ubuntu Mono", monospace;
+  background: rgba(0,0,0,.4);
+  color: hsl(45,90%,72%);
+  border-radius: 4px;
+  padding: 6px 8px;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.chip-preset-list { display: flex; flex-direction: column; gap: 3px; }
+
+.chip-stat { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,.6); }
+.chip-stat b { font: 12px "Ubuntu Mono", monospace; color: rgba(255,255,255,.85); font-weight: normal; }
+
+
+@container chip (max-width: 1100px) {
+  .chip-explorer { width: 160px; }
+  .chip-side { width: 270px; }
+  .chip-sfx-left { width: 220px; }
+  .chip-sfx-right { width: 190px; }
+}
+@container chip (max-width: 980px) {
+  .chip-sfx-right { display: none; }
+}
+@container chip (max-width: 860px) {
+  .chip-sfx-left { width: 200px; }
+}
+
+
+.chip-status-select {
+  padding: 1px 4px;
+  font-size: 11.5px;
+  background: rgba(255,255,255,.08);
+  height: 19px;
+}
+.chip-topbar .chip-text.name { width: 110px; }
+.chip-topbar .chip-seg-item { padding: 5px 9px; }
+.chip-subsection .chip-section-title {
+  font-size: 11px;
+  border-bottom: none;
+  padding: 3px 2px 2px;
+  margin-bottom: 3px;
+  color: rgba(255,255,255,.5);
+}
+.chip-subsection { margin-bottom: 4px; }
+
+@container chip (max-width: 1250px) {
+  .chip-badge small { display: none; }
+  .chip-clock { min-width: 0; font-size: 13px; padding: 5px 6px; }
+  .chip-topbar .chip-btn span { display: none; }
+  .chip-topbar .chip-btn { padding: 0 9px; height: 30px; }
+}
+
+
+.chip-fm4 { display: flex; flex-direction: column; gap: 6px; }
+.chip-fm-picker { flex: 1; min-width: 120px; max-width: 100%; }
+.chip-text.chip-fm-search { width: 100%; flex: 1; min-width: 90px; }
+.chip-fm-preview { display: block; width: 100%; border-radius: 4px; }
+.chip-fm-algs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.chip-fm-alg { display: block; width: 100%; height: 36px; border-radius: 3px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.chip-fm-alg:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.chip-fm-alg.active { box-shadow: inset 0 0 0 2px hsl(200,60%,60%); }
+.chip-fm-global { display: flex; flex-direction: column; gap: 2px; }
+.chip-fm-ops { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.chip-fm-op {
+  background: rgba(255,255,255,.04);
+  border-radius: 5px;
+  padding: 5px 6px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+  display: flex; flex-direction: column; gap: 1px;
+}
+.chip-fm-op.carrier { box-shadow: inset 0 0 0 1px hsla(160,55%,55%,.45); }
+.chip-fm-op-head { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 2px; }
+.chip-fm-op-head b { font-family: Ubuntu, sans-serif; letter-spacing: .5px; }
+.chip-fm-env { display: block; width: 100%; height: 44px; border-radius: 3px; }
+.chip-fm-op .chip-field.wide .chip-slider { max-width: 140px; }
+.chip-fm-op .chip-field-label { font-size: 11px; }
+.chip-sample-editor { display: flex; flex-direction: column; gap: 5px; }
+.chip-sample-editor .chip-select { max-width: 190px; }
+.chip-guitar-maker { box-shadow: inset 0 0 0 1px hsla(290,60%,65%,.5); }
+.chip-mix-controls { padding-left: 4px; margin-bottom: 4px; }
+.chip-mix-controls .chip-slider { flex: 1; }
+.chip-mix-controls .chip-slider input[type=range] { min-width: 50px; }
+.chip-panel.wide-side .chip-side { width: 390px; }
+@container chip (max-width: 1100px) { .chip-panel.wide-side .chip-side { width: 340px; } }
+
+.chip-dialog-veil { position: fixed; inset: 0; z-index: 100000; background: rgba(5,6,16,.62); display: flex; align-items: center; justify-content: center; }
+.chip-dialog { background: #1c1f33; color: #e6e8f5; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.6); padding: 18px 20px 14px; width: min(440px, calc(100vw - 32px)); font: 13px "Ubuntu", sans-serif; }
+.chip-dialog-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; }
+.chip-dialog-text { line-height: 1.45; color: rgba(230,232,245,.85); margin-bottom: 14px; white-space: pre-line; }
+.chip-dialog-buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.chip-btn.danger { background: hsl(0,55%,45%); color: #fff; }
+.chip-btn.danger:hover { background: hsl(0,60%,52%); }
+.chip-draft-banner { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: hsl(40,70%,28%); color: #fff3d6; font-size: 12px; flex-wrap: wrap; }
+.chip-draft-banner .chip-btn { padding: 3px 9px; }
+.chip-dirty-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: hsl(40,95%,60%); margin-left: 6px; vertical-align: middle; }
+.chip-clean-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.chip-clean-list label { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.chip-clean-list .chip-dim { margin-left: auto; }
+.chip-dialog-note { margin: -4px 0 12px; color: #8CC0FF; font-size: 12px; }
+.chip-dialog-note.bad { color: #FF8080; }
+.chip-dialog.busy .chip-btn { opacity: .45; pointer-events: none; }
+
+.chip-panel.chip-file-player { z-index: 5; outline: none; }
+.chip-file-time { font: 13px "Ubuntu Mono", monospace; color: rgba(255,255,255,.85); padding: 0 8px; flex: none; }
+.chip-file-title { flex: none; padding: 12px 16px 6px; font: bold 18px Ubuntu, "Source Sans Pro", sans-serif; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-file-wave { position: relative; flex: none; height: 180px; margin: 0 16px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.chip-file-wave canvas { display: block; cursor: pointer; }
+.chip-file-hover { position: absolute; top: 6px; font: 11px "Ubuntu Mono", monospace; color: #fff; background: rgba(0,0,0,.55); padding: 1px 5px; border-radius: 3px; pointer-events: none; }
+.chip-file-hover:empty { display: none; }
+.chip-file-controls { flex: none; display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 12px 16px 4px; }
+.chip-file-controls .chip-slider { min-width: 200px; flex: 1; max-width: 300px; }
+.chip-file-controls .chip-slider-value { min-width: 96px; text-align: left; }
+.chip-file-facts { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 10px 16px; }
+.chip-file-fact { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 5px; background: rgba(255,255,255,.05); }
+.chip-file-fact-label { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: rgba(255,255,255,.55); }
+.chip-file-fact-value { font: 14px "Ubuntu Mono", monospace; color: #fff; }
+.chip-file-tips { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; border-radius: 5px; background: hsla(40,70%,40%,.18); color: hsl(40,90%,78%); font-size: 12px; }
+.chip-file-code { flex: none; display: flex; align-items: center; gap: 10px; margin: 4px 16px; padding: 8px 10px; border-radius: 5px; background: #0F1218; flex-wrap: wrap; }
+.chip-file-code-label { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: rgba(255,255,255,.55); }
+.chip-file-code code { flex: 1; min-width: 160px; font: 13px "Ubuntu Mono", monospace; color: hsl(160,60%,70%); user-select: text; -webkit-user-select: text; }
+.chip-file-status { padding: 6px 16px; }
+@container chip (max-width: 560px) { .chip-file-wave { height: 130px; margin: 0 8px; } .chip-file-title { padding: 8px 8px 4px; } .chip-file-controls, .chip-file-facts { padding-left: 8px; padding-right: 8px; } }
+

@@ -1,0 +1,26 @@
+boxesOverlap(ax, ay, aw, ah, bx, by, bw, bh) = function
+  return abs(ax - bx) * 2 < aw + bw and abs(ay - by) * 2 < ah + bh
+end
+
+circlesOverlap(ax, ay, ar, bx, by, br) = function
+  return distance(ax, ay, bx, by) < ar + br
+end
+
+pointInBox(px, py, bx, by, bw, bh) = function
+  return abs(px - bx) * 2 <= bw and abs(py - by) * 2 <= bh
+end
+
+pointInCircle(px, py, cx, cy, r) = function
+  return distance(px, py, cx, cy) <= r
+end
+
+circleBoxOverlap(cx, cy, r, bx, by, bw, bh) = function
+  local nx = clamp(cx, bx - bw / 2, bx + bw / 2)
+  local ny = clamp(cy, by - bh / 2, by + bh / 2)
+  return distance(cx, cy, nx, ny) < r
+end
+
+pushOutX(ax, aw, bx, bw) = function
+  if ax < bx then return bx - (aw + bw) / 2 end
+  return bx + (aw + bw) / 2
+end

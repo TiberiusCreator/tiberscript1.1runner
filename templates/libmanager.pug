@@ -1,0 +1,26 @@
+div.lib-manager#lib-manager
+  div.projectoption
+    h3 #{translator.get("Libraries")}
+
+    div#recommended-libs
+      h4 #{translator.get("Recommended for TiberScript 1.2")}
+      p.builtin-libs-info #{translator.get("Made for TiberScript 1.2 only, and worth adding to every game in it.")}
+      div.lib-list.plugin-list
+
+    div#builtin-libs
+      h4 #{translator.get("Built In Libraries")}
+      p.builtin-libs-info #{"Eleven libraries written in TiberScript 1.1. Pick one to add its file to this project, pick it again to remove it."}
+      div.lib-list.plugin-list
+
+    div#tiber-libs
+      h4 #{translator.get("Your Tiber Libraries")}
+      p.builtin-libs-info #{translator.get("Kept on this computer with Tiber.create(\"name\"), and reached from any of your TiberScript projects as Tiber.name. Click one to copy its name.")}
+      div.lib-list.plugin-list
+
+    div#your-libs
+      h4 #{translator.get("Your Libraries")}
+      div.lib-list.plugin-list
+
+    div#public-libs
+      h4 #{translator.get("Public Libraries")}
+      div.lib-list.plugin-list

@@ -1,0 +1,8 @@
+{
+  "realm": "local",
+  "standalone": true,
+  "port": 8081,
+  "dev_domain": "http://localhost:8081",
+  "run_domain": "http://localhost:8081",
+  "default_project_language": "tiberscript_v11"
+}

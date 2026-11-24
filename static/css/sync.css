@@ -1,0 +1,241 @@
+#sync-section {
+  overflow: auto ;
+}
+
+#project-sync-list {
+  padding: 40px 0 ;
+}
+#project-sync-list i {
+  margin-right: 10px ;
+  color: rgba(255,255,255,.7) ;
+}
+
+#project-sync-list > div {
+  margin: 2px ;
+  padding: 7px ;
+  background: rgba(255,255,255,.1) ;
+  border: solid 1px rgba(255,255,255,.1) ;
+}
+
+#project-sync-list > div.create { background: hsla(160,50%,50%,.5) ; }
+#project-sync-list .create i::before { content: "\f055" ; }
+
+#project-sync-list > div.upgrade { background: hsla(200,50%,50%,.5) ; }
+#project-sync-list .upgrade i::before { content: "\f062" ; }
+
+#project-sync-list > div.downgrade { background: hsla(30,100%,50%,.5) ; }
+#project-sync-list .downgrade i::before { content: "\f063" ; }
+
+#project-sync-list > div.sync { background: hsla(270,50%,50%,.5) ; }
+#project-sync-list .sync i::before { content: "\f021" ; }
+
+#project-sync-list > div.delete { background: hsla(0,100%,50%,.5) ; font-weight: bold }
+#project-sync-list .delete i::before { content: "\f00d" ; }
+
+
+#sync-section { overflow: hidden ; }
+
+.vc {
+  position: absolute ; inset: 0 ;
+  display: flex ; flex-direction: column ;
+  padding: 24px 32px 16px ;
+  box-sizing: border-box ;
+  overflow: auto ;
+  font-family: "Source Sans Pro", Verdana, sans-serif ;
+  color: rgba(255,255,255,.88) ;
+}
+.vc.busy { cursor: progress ; }
+.vc.busy .vc-main { opacity: .55 ; pointer-events: none ; }
+
+.vc-top { display: flex ; gap: 28px ; align-items: flex-start ; flex-wrap: wrap ; margin-bottom: 18px ; }
+.vc-title { flex: 1 1 340px ; min-width: 0 ; }
+.vc-title h1 { margin: 0 0 6px ; font-size: 30px ; font-weight: 600 ; }
+.vc-title h1 i { color: hsl(160,60%,55%) ; margin-right: 8px ; }
+.vc-title p { margin: 0 ; color: rgba(255,255,255,.6) ; max-width: 640px ; line-height: 1.4 ; }
+
+.vc-now {
+  flex: 1 1 420px ; min-width: 0 ;
+  background: hsl(200,30%,17%) ; border: 1px solid hsl(200,30%,26%) ;
+  border-radius: 8px ; padding: 12px 14px ;
+}
+.vc-state { font-size: 15px ; margin-bottom: 10px ; line-height: 1.35 ; }
+.vc-state i { margin-right: 6px ; }
+.vc-state.clean i { color: hsl(160,60%,55%) ; }
+.vc-state.dirty i { color: hsl(40,90%,60%) ; }
+.vc-now-row { display: flex ; gap: 8px ; align-items: center ; flex-wrap: wrap ; }
+.vc-auto { margin-left: auto ; font-size: 13px ; color: rgba(255,255,255,.6) ; white-space: nowrap ; }
+.vc-auto select { margin-left: 6px ; height: 26px ; font-size: 13px ; }
+
+.vc-btn {
+  display: inline-flex ; align-items: center ; gap: 6px ;
+  padding: 6px 12px ; border-radius: 5px ; cursor: pointer ;
+  background: hsl(160,50%,40%) ; color: #FFF ; font-size: 14px ;
+  user-select: none ; white-space: nowrap ;
+  transition: background .12s, opacity .12s ;
+}
+.vc-btn:hover { background: hsl(160,50%,46%) ; }
+.vc-btn.vc-big { padding: 8px 16px ; font-size: 15px ; font-weight: 600 ; }
+.vc-btn.vc-ghost { background: rgba(255,255,255,.1) ; color: rgba(255,255,255,.85) ; }
+.vc-btn.vc-ghost:hover { background: rgba(255,255,255,.18) ; }
+.vc-btn.vc-ghost.on { color: hsl(45,100%,60%) ; }
+.vc-btn.vc-danger { background: hsl(0,55%,45%) ; }
+.vc-btn.vc-danger:hover { background: hsl(0,55%,52%) ; }
+.vc-btn.disabled { opacity: .35 ; pointer-events: none ; }
+
+.vc-main { flex: 1 1 auto ; display: flex ; gap: 18px ; min-height: 320px ; transition: opacity .15s ; }
+.vc-timeline-wrap {
+  flex: 0 0 360px ; max-width: 45% ; display: flex ; flex-direction: column ;
+  background: hsl(200,30%,14%) ; border-radius: 8px ; border: 1px solid hsl(200,30%,22%) ;
+  min-height: 0 ;
+}
+.vc-timeline-head {
+  display: flex ; justify-content: space-between ; align-items: center ;
+  padding: 10px 14px ; border-bottom: 1px solid hsl(200,30%,22%) ;
+  font-weight: 600 ; text-transform: uppercase ; letter-spacing: .06em ; font-size: 12px ;
+  color: rgba(255,255,255,.6) ;
+}
+.vc-filter { font-weight: normal ; text-transform: none ; letter-spacing: 0 ; font-size: 13px ; cursor: pointer ; }
+.vc-filter input { vertical-align: middle ; margin: 0 4px 0 0 ; }
+.vc-timeline { overflow: auto ; flex: 1 ; padding: 8px 8px 12px 0 ; }
+
+.vc-item { display: flex ; cursor: pointer ; }
+.vc-rail { position: relative ; flex: 0 0 30px ; }
+.vc-rail::before {
+  content: "" ; position: absolute ; left: 14px ; top: 0 ; bottom: 0 ;
+  width: 2px ; background: hsl(200,30%,28%) ;
+}
+.vc-item:first-child .vc-rail::before { top: 18px ; }
+.vc-item:last-child .vc-rail::before { bottom: calc(100% - 18px) ; }
+.vc-node {
+  position: absolute ; left: 9px ; top: 13px ; width: 12px ; height: 12px ; border-radius: 50% ;
+  background: hsl(200,30%,20%) ; border: 2px solid hsl(200,50%,60%) ; box-sizing: border-box ;
+}
+.vc-item.auto .vc-node { width: 8px ; height: 8px ; left: 11px ; top: 15px ; border-color: hsl(200,15%,50%) ; }
+.vc-item.star .vc-node { border-color: hsl(45,100%,60%) ; background: hsl(45,100%,30%) ; }
+.vc-item.at .vc-node { background: hsl(160,60%,50%) ; border-color: hsl(160,60%,70%) ; box-shadow: 0 0 0 4px hsla(160,60%,50%,.25) ; }
+
+.vc-card {
+  flex: 1 ; min-width: 0 ; margin: 3px 0 ; padding: 8px 10px ; border-radius: 6px ;
+  border: 1px solid transparent ;
+}
+.vc-item:hover .vc-card { background: rgba(255,255,255,.05) ; }
+.vc-item.selected .vc-card { background: hsl(200,40%,24%) ; border-color: hsl(200,50%,40%) ; }
+.vc-item.auto .vc-card { opacity: .78 ; }
+.vc-line1 { display: flex ; align-items: center ; gap: 6px ; min-width: 0 ; }
+.vc-num { font-family: "Ubuntu Mono", monospace ; font-size: 13px ; color: hsl(200,60%,70%) ; background: rgba(0,0,0,.25) ; padding: 0 5px ; border-radius: 3px ; }
+.vc-name { font-weight: 600 ; overflow: hidden ; text-overflow: ellipsis ; white-space: nowrap ; min-width: 0 ; }
+.vc-tag { font-size: 11px ; color: rgba(255,255,255,.5) ; }
+.vc-tag.backup { color: hsl(200,60%,65%) ; }
+.vc-starred { color: hsl(45,100%,60%) ; font-size: 12px ; }
+.vc-here { margin-left: auto ; flex-shrink: 0 ; font-size: 11px ; font-weight: 600 ; text-transform: uppercase ; letter-spacing: .05em ; color: hsl(160,60%,60%) ; }
+.vc-here.big { font-size: 13px ; padding: 6px 10px ; background: hsla(160,60%,50%,.15) ; border-radius: 5px ; margin: 0 ; }
+.vc-note { font-size: 13px ; color: rgba(255,255,255,.7) ; margin-top: 3px ; white-space: pre-wrap ; overflow: hidden ; display: -webkit-box ; -webkit-line-clamp: 2 ; -webkit-box-orient: vertical ; }
+.vc-line2 { font-size: 12px ; color: rgba(255,255,255,.45) ; margin-top: 3px ; display: flex ; gap: 10px ; flex-wrap: wrap ; }
+.vc-chips { margin-top: 5px ; display: flex ; flex-wrap: wrap ; gap: 4px ; }
+.vc-chip { font-size: 11px ; padding: 1px 6px ; border-radius: 8px ; background: rgba(255,255,255,.08) ; font-family: "Ubuntu Mono", monospace ; }
+.vc-chip i { margin-right: 4px ; opacity: .8 ; }
+.vc-chip.add { color: hsl(160,60%,65%) ; }
+.vc-chip.chg { color: hsl(200,70%,70%) ; }
+.vc-chip.del { color: hsl(0,70%,70%) ; }
+.vc-chip.lines b { color: hsl(160,60%,65%) ; font-weight: normal ; }
+.vc-chip.lines em { color: hsl(0,70%,70%) ; font-style: normal ; }
+.vc-empty { text-align: center ; color: rgba(255,255,255,.35) ; padding: 60px 10px ; font-size: 15px ; }
+.vc-empty i { font-size: 40px ; margin-bottom: 10px ; }
+
+.vc-detail {
+  flex: 1 ; min-width: 0 ; overflow: auto ;
+  background: hsl(200,30%,14%) ; border-radius: 8px ; border: 1px solid hsl(200,30%,22%) ;
+  padding: 16px 18px ;
+}
+.vc-hint { color: rgba(255,255,255,.55) ; padding: 30px 10px ; font-size: 15px ; line-height: 1.5 ; }
+.vc-hint i { width: 22px ; color: hsl(200,50%,60%) ; }
+.vc-loading { text-align: center ; padding: 30px ; font-size: 22px ; color: rgba(255,255,255,.4) ; }
+.vc-dhead { display: flex ; justify-content: space-between ; gap: 14px ; flex-wrap: wrap ; padding-bottom: 12px ; border-bottom: 1px solid hsl(200,30%,22%) ; margin-bottom: 12px ; }
+.vc-dtitle { font-size: 20px ; font-weight: 600 ; }
+.vc-dsub { font-size: 13px ; color: rgba(255,255,255,.5) ; margin-top: 2px ; }
+.vc-dnote { margin-top: 8px ; white-space: pre-wrap ; color: rgba(255,255,255,.75) ; font-size: 14px ; }
+.vc-dactions { display: flex ; gap: 6px ; align-items: flex-start ; }
+.vc-same { color: hsl(160,60%,65%) ; padding: 20px 0 ; font-size: 15px ; }
+.vc-files-title { font-size: 12px ; text-transform: uppercase ; letter-spacing: .06em ; color: rgba(255,255,255,.5) ; margin-bottom: 6px ; }
+.vc-file {
+  display: flex ; align-items: center ; gap: 8px ; padding: 6px 8px ; border-radius: 5px ;
+  font-size: 14px ; border-left: 3px solid transparent ; background: rgba(255,255,255,.03) ; margin-bottom: 3px ;
+}
+.vc-file.changed { border-left-color: hsl(200,70%,60%) ; }
+.vc-file.only_in_version { border-left-color: hsl(160,60%,50%) ; }
+.vc-file.only_now { border-left-color: hsl(0,70%,60%) ; }
+.vc-file > i { width: 16px ; color: rgba(255,255,255,.5) ; }
+.vc-path { font-family: "Ubuntu Mono", monospace ; flex: 1 ; min-width: 0 ; overflow: hidden ; text-overflow: ellipsis ; white-space: nowrap ; }
+.vc-fstatus { font-size: 12px ; color: rgba(255,255,255,.45) ; }
+.vc-link { font-size: 12px ; color: hsl(200,70%,70%) ; cursor: pointer ; padding: 2px 6px ; border-radius: 4px ; }
+.vc-link:hover { background: rgba(255,255,255,.1) ; }
+.vc-one { color: hsl(160,60%,65%) ; }
+.vc-diffbox { display: none ; margin: 2px 0 10px 0 ; }
+.vc-diffbox.open { display: block ; }
+.vc-diffhead { display: flex ; gap: 14px ; font-size: 12px ; padding: 4px 8px ; background: rgba(0,0,0,.25) ; border-radius: 5px 5px 0 0 ; }
+.vc-diffhead .old { color: hsl(0,70%,70%) ; }
+.vc-diffhead .new { color: hsl(160,60%,65%) ; }
+.vc-code {
+  font-family: "Ubuntu Mono", monospace ; font-size: 12.5px ; line-height: 1.45 ;
+  background: hsl(200,35%,9%) ; border-radius: 0 0 5px 5px ; overflow: auto ; max-height: 460px ;
+}
+.vc-code .l { display: flex ; white-space: pre ; }
+.vc-code .n { flex: 0 0 40px ; text-align: right ; padding-right: 6px ; color: rgba(255,255,255,.25) ; user-select: none ; }
+.vc-code .c { flex: 1 ; padding-left: 6px ; }
+.vc-code .l.add { background: hsla(160,60%,40%,.18) ; }
+.vc-code .l.add .c { color: hsl(160,60%,75%) ; }
+.vc-code .l.del { background: hsla(0,60%,45%,.18) ; }
+.vc-code .l.del .c { color: hsl(0,70%,78%) ; }
+.vc-gap { text-align: center ; color: rgba(255,255,255,.3) ; background: rgba(255,255,255,.03) ; font-size: 11px ; }
+
+.vc-sync { margin-top: 18px ; background: hsl(200,30%,14%) ; border-radius: 8px ; padding: 10px 14px ; border: 1px solid hsl(200,30%,22%) ; }
+.vc-sync summary { cursor: pointer ; color: rgba(255,255,255,.7) ; }
+.vc-sync summary i { margin-right: 6px ; }
+.vc-sync #project-sync-list { padding: 16px 0 ; }
+
+.vc-modal { position: absolute ; inset: 0 ; background: rgba(0,0,0,.55) ; display: none ; align-items: center ; justify-content: center ; z-index: 10 ; }
+.vc-modal.open { display: flex ; }
+.vc-dialog { background: hsl(200,30%,18%) ; border: 1px solid hsl(200,30%,30%) ; border-radius: 10px ; padding: 18px 20px ; width: min(460px, calc(100% - 32px)) ; box-shadow: 0 20px 60px rgba(0,0,0,.5) ; }
+.vc-dialog h2 { margin: 0 0 10px ; font-size: 20px ; }
+.vc-dialog p { line-height: 1.4 ; color: rgba(255,255,255,.8) ; }
+.vc-safe { background: hsla(160,60%,40%,.15) ; border-radius: 6px ; padding: 8px 10px ; font-size: 14px ; }
+.vc-safe i { color: hsl(160,60%,60%) ; margin-right: 4px ; }
+.vc-dialog-buttons { display: flex ; justify-content: flex-end ; gap: 8px ; margin-top: 14px ; }
+
+.projectheader .save-version-button {
+  position: absolute ; top: 9px ; right: 170px ;
+  display: none ; align-items: center ;
+  padding: 4px 10px ; border-radius: 5px ; font-size: 14px ; cursor: pointer ;
+  background: hsl(160,50%,36%) ; color: #FFF ;
+}
+.projectheader .save-version-button:hover { background: hsl(160,50%,44%) ; }
+.projectheader .save-version-button i.fa-code-branch { margin-right: 6px ; }
+.projectheader .save-version-button .vc-dot {
+  display: none ; width: 8px ; height: 8px ; border-radius: 50% ; margin-left: 7px ;
+  background: hsl(40,95%,60%) ; box-shadow: 0 0 0 2px hsla(40,95%,60%,.3) ;
+}
+.projectheader .save-version-button.dirty .vc-dot { display: inline-block ; }
+.save-version-pop {
+  position: absolute ; top: 44px ; right: 170px ; z-index: 30 ;
+  width: 320px ; padding: 12px ; border-radius: 8px ;
+  background: hsl(200,30%,18%) ; border: 1px solid hsl(200,30%,32%) ; box-shadow: 0 14px 40px rgba(0,0,0,.5) ;
+  display: none ; white-space: normal ; font-size: 14px ;
+}
+.save-version-pop.open { display: block ; }
+.svp-title { font-weight: 600 ; margin-bottom: 8px ; }
+.svp-name, .svp-note {
+  width: 100% ; box-sizing: border-box ; border: 1px solid hsl(200,30%,30%) ; border-radius: 5px ;
+  background: hsl(200,35%,11%) ; color: #FFF ; padding: 7px 8px ; font: inherit ; margin-bottom: 8px ;
+}
+.svp-name:focus, .svp-note:focus { outline: none ; border-color: hsl(160,50%,45%) ; }
+.svp-note { height: 60px ; resize: vertical ; }
+.svp-changes { font-size: 12.5px ; color: rgba(255,255,255,.55) ; margin-bottom: 10px ; line-height: 1.35 ; }
+.svp-buttons { display: flex ; justify-content: flex-end ; gap: 8px ; }
+
+@media (max-width: 900px) {
+  .vc { padding: 16px ; }
+  .vc-main { flex-direction: column ; }
+  .vc-timeline-wrap { flex: 0 0 auto ; max-width: none ; max-height: 360px ; }
+  .projectheader .save-version-button span { display: none ; }
+}
+

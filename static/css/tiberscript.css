@@ -1,0 +1,51 @@
+.ace_editor .ace_tiber.ace_oop {
+  color: #c084fc;
+  font-weight: bold;
+}
+
+.ace_editor .ace_tiber.ace_flow {
+  color: #4ade80;
+  font-weight: bold;
+}
+
+.ace_editor .ace_tiber.ace_fx {
+  color: #f9a8d4;
+  font-style: italic;
+}
+
+.ace_editor .ace_tiber.ace_object {
+  color: #38e0d0;
+  font-weight: bold;
+}
+
+.ace_editor .ace_tiber.ace_builtin {
+  color: #7fd3ff;
+}
+
+.ace_editor .ace_tiber.ace_member {
+  color: #b7c4d6;
+}
+
+.ace_editor .ace_tiber.ace_color {
+  color: #ffc46b;
+  font-weight: bold;
+}
+
+.ace_editor .ace_tiber.ace_big {
+  color: #fbbf24;
+  font-weight: bold;
+}
+
+.ace_editor .ace_tiber.ace_brand {
+  background-image: linear-gradient(100deg, hsl(268,80%,74%) 0%, hsl(150,62%,56%) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: bold;
+}
+
+
+#recommended-libs, #tiber-libs {
+  display: none !important;
+}

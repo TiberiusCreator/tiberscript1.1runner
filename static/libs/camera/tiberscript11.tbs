@@ -1,0 +1,49 @@
+Camera2D = class
+  init() = function
+    this.x = 0
+    this.y = 0
+    this.shakeLeft = 0
+    this.shakePower = 0
+    this.ox = 0
+    this.oy = 0
+  end
+  follow(tx, ty, ease) = function
+    this.x += (tx - this.x) * ease
+    this.y += (ty - this.y) * ease
+  end
+  snap(tx, ty) = function
+    this.x = tx
+    this.y = ty
+  end
+  shakeFor(power, frames) = function
+    this.shakePower = power
+    this.shakeLeft = frames
+  end
+  update() = function
+    this.ox = 0
+    this.oy = 0
+    if this.shakeLeft > 0 then
+      this.shakeLeft -= 1
+      this.ox = random(-100, 100) / 100 * this.shakePower
+      this.oy = random(-100, 100) / 100 * this.shakePower
+    end
+  end
+  viewX() = function
+    return this.x + this.ox
+  end
+  viewY() = function
+    return this.y + this.oy
+  end
+  toScreenX(wx) = function
+    return wx - this.viewX()
+  end
+  toScreenY(wy) = function
+    return wy - this.viewY()
+  end
+  toWorldX(sx) = function
+    return sx + this.viewX()
+  end
+  toWorldY(sy) = function
+    return sy + this.viewY()
+  end
+end

@@ -1,0 +1,43 @@
+Button = class
+  init(x, y, w, h, label) = function
+    this.x = x
+    this.y = y
+    this.w = w
+    this.h = h
+    this.label = label
+    this.over = false
+    this.color = "#2A3A6A"
+    this.hoverColor = "#3A5A9A"
+    this.textColor = "#FFFFFF"
+    this.wasTouched = false
+  end
+  update() = function
+    this.over = abs(mouse.x - this.x) * 2 <= this.w and abs(mouse.y - this.y) * 2 <= this.h
+    if this.over and mouse.hit then return true end
+    if touch.touching and abs(touch.x - this.x) * 2 <= this.w and abs(touch.y - this.y) * 2 <= this.h and not this.wasTouched then
+      this.wasTouched = true
+      return true
+    end
+    if not touch.touching then this.wasTouched = false end
+    return false
+  end
+  draw() = function
+    local back = this.color
+    if this.over then back = this.hoverColor end
+    screen.fillRound(this.x, this.y, this.w, this.h, 0.3, back)
+    screen.text(this.label, this.x, this.y, min(this.h * 0.55, this.w / max(1, this.label.length) * 1.6), this.textColor)
+  end
+end
+
+drawBar(x, y, w, h, fraction, color) = function
+  local f = clamp(fraction, 0, 1)
+  screen.fillRect(x, y, w, h, "#1A1A2E")
+  if f > 0 then screen.fillRect(x - w / 2 + w * f / 2, y, w * f, h, color) end
+end
+
+drawPanel(x, y, w, h) = function
+  alter opacity=0.85 do
+    screen.fillRound(x, y, w, h, 0.08, "#0B0B16")
+  end
+  screen.outlineRound(x, y, w, h, 0.08, "#3A3A66")
+end

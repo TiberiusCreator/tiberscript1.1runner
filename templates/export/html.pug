@@ -1,0 +1,161 @@
+doctype html
+html
+  head
+    title #{game.title}
+    meta(http-equiv='content-type', content='text/html; charset=UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1')
+    meta(charset='UTF-8')
+    meta(name='mobile-web-app-capable', content='yes')
+    meta(name='apple-mobile-web-app-capable', content='yes')
+    meta(name='description', content='')
+
+    link(rel="manifest" href="manifest.json")
+    link(rel='icon', type='image/png', href="icon64.png?v="+(game.iconversion||0))
+    link(rel="apple-touch-icon" sizes="180x180" href="icon180.png?v="+(game.iconversion||0))
+    link(rel="icon" type="image/png" sizes="32x32" href="icon32.png?v="+(game.iconversion||0))
+    link(rel="icon" type="image/png" sizes="16x16" href="icon16.png?v="+(game.iconversion||0))
+
+    style.
+      html,body {
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        overflow:hidden;
+        font-family: Verdana;
+      }
+      .noselect {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+      #canvaswrapper {
+        text-align: center ;
+      }
+
+    each font in fonts
+      style @font-face { font-family: "#{font}" ; src: url("fonts/#{font}.ttf") format("truetype"); }
+
+    script window.fonts = !{JSON.stringify(fonts)}
+
+  body.noselect.custom-cursor(oncontextmenu='return false;')
+    #canvaswrapper
+
+    script(type="text/javascript").
+      !{game.resources}
+
+    script(type="text/javascript").
+      var ms_orientation = '!{game.orientation}' ;
+      var aspect = '!{game.aspect}' ;
+      var ms_libs = !{game.libs} ;
+      window.skip_service_worker = true;
+      window.exported_project = true;
+      window.ms_use_server = !{game.use_server} ;
+
+    script(type="text/javascript").
+      if (location.protocol == "file:") document.write('<script src="offline.js"><\/script>');
+
+    script(type="text/javascript").
+      (function () {
+        if (!window.ms_offline) return;
+        var types = { wav: "audio/wav", mp3: "audio/mpeg", ogg: "audio/ogg", flac: "audio/flac", json: "application/json", txt: "text/plain", csv: "text/csv", md: "text/markdown", html: "text/html", png: "image/png", jpg: "image/jpeg", glb: "model/gltf-binary", obj: "text/plain", ttf: "font/ttf", wasm: "application/wasm" };
+        var base = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
+        var local = function (url) {
+          var u;
+          try { u = new URL(url, location.href).href.replace(/[?#].*$/, ""); } catch (e) { return null; }
+          if (u.indexOf(base) !== 0) return null;
+          var key = decodeURIComponent(u.slice(base.length));
+          var data = window.ms_offline[key];
+          if (data === undefined) return null;
+          return "data:" + (types[(key.split(".").pop() || "").toLowerCase()] || "application/octet-stream") + ";base64," + data;
+        };
+        var open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, url) {
+          var d = local(url);
+          if (d) arguments[1] = d;
+          return open.apply(this, arguments);
+        };
+        if (window.fetch) {
+          var f = window.fetch;
+          window.fetch = function (input, init) {
+            var d = local(typeof input === "string" ? input : (input && input.url) || "");
+            return f.call(this, d || input, init);
+          };
+        }
+      })();
+
+    each file in javascript_files
+      script(src=file)
+
+  if game.language == "python"
+    script(type="text/python").
+      from browser import window
+      import traceback
+      import sys
+
+      def execute(str,filename):
+        try:
+          code = compile(str,filename,"exec")
+          return exec(code,globals())
+        except BaseException as err:
+          exp = traceback.format_exception(err)
+          sys.stderr.write(exp)
+        except Error as err:
+          exp = traceback.format_exception(err)
+          sys.stderr.write(exp)
+
+      window.python = execute
+      window.glob = globals()
+      window.pythonLoaded()
+
+    script.
+      window.pythonLoaded = function() {
+        window.player = new Player() ;
+        document.body.focus() ;
+      }
+      window.addEventListener("load",function() {
+        brython() ;
+      }) ;
+  
+
+  else
+    script(type="text/javascript").
+      //
+      //
+      // The game is started with the code below.
+      // Once you have received the "started" signal (see below),
+      // you can do the following:
+      // 1) Inject functions or objects into the global context of the microStudio engine, example:
+      //
+      //   window.player.setGlobal("special_callback",function(x) { console.info(x) }) ;
+      //   // Your microScript code can now call the "special_callback" function
+      //
+      // 2) Call microScript global functions from your JavaScript code, example:
+      //
+      //   window.player.call("call_me_from_javascript",[10,1000]) ;
+      //   // arguments to the function call are provided as an array
+      //
+      // 3) Run a microScript code snippet from your JavaScript code, example:
+      //
+      //   window.player.exec("player.position_x = 50",function(result) { console.log(result) ; }) ;
+      //
+
+      window.addEventListener("load",function() {
+        window.player = new Player(function(event) {
+          if (event.name == "started") {
+            // signal that the game is started
+          }
+          else if (event.name == "log") {
+            // console.info(event.data) ;
+          }
+        }) ;
+        document.body.focus() ;
+      }) ;
+
+
+  script(type="text/javascript").
+    window.ms_code = !{game.code} ;
+    window.ms_sources = !{game.sources || "null"} ;
+

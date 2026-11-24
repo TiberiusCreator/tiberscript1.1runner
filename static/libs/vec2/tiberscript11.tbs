@@ -1,0 +1,40 @@
+Vec2 = class
+  init(x, y) = function
+    this.x = x
+    this.y = y
+  end
+  add(o) = function
+    return new Vec2(this.x + o.x, this.y + o.y)
+  end
+  sub(o) = function
+    return new Vec2(this.x - o.x, this.y - o.y)
+  end
+  scale(k) = function
+    return new Vec2(this.x * k, this.y * k)
+  end
+  dot(o) = function
+    return this.x * o.x + this.y * o.y
+  end
+  length() = function
+    return sqrt(this.x * this.x + this.y * this.y)
+  end
+  distanceTo(o) = function
+    return distance(this.x, this.y, o.x, o.y)
+  end
+  normalize() = function
+    local l = sqrt(this.x * this.x + this.y * this.y)
+    if l > 0 then return new Vec2(this.x / l, this.y / l) end
+    return new Vec2(0, 0)
+  end
+  lerpTo(o, t) = function
+    return new Vec2(this.x + (o.x - this.x) * t, this.y + (o.y - this.y) * t)
+  end
+  angle() = function
+    return atan2d(this.y, this.x)
+  end
+  rotate(degrees) = function
+    local c = cosd(degrees)
+    local s = sind(degrees)
+    return new Vec2(this.x * c - this.y * s, this.x * s + this.y * c)
+  end
+end

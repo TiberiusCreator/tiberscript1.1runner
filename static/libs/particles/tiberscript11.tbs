@@ -1,0 +1,47 @@
+Particles = class
+  init(gravityPull) = function
+    this.list = []
+    this.pull = gravityPull
+  end
+  burst(x, y, count, color, speed) = function
+    for qi = 1 to count
+      local a = random(0, 359)
+      local v = speed * (0.4 + random(0, 60) / 100)
+      local p = new ParticleDot(x, y, cosd(a) * v, sind(a) * v, color, random(30, 60))
+      this.list.push(p)
+    end
+  end
+  update() = function
+    for qi = this.list.length - 1 to 0 by -1
+      local p = this.list[qi]
+      p.x += p.vx
+      p.y += p.vy
+      p.vy -= this.pull
+      p.vx *= 0.97
+      p.life -= 1
+      if p.life <= 0 then this.list.removeAt(qi) end
+    end
+  end
+  draw() = function
+    for p in this.list do
+      alter opacity=p.life / p.start do
+        screen.fillRect(p.x, p.y, 2, 2, p.color)
+      end
+    end
+  end
+  count() = function
+    return this.list.length
+  end
+end
+
+ParticleDot = class
+  init(x, y, vx, vy, color, life) = function
+    this.x = x
+    this.y = y
+    this.vx = vx
+    this.vy = vy
+    this.color = color
+    this.life = life
+    this.start = life
+  end
+end

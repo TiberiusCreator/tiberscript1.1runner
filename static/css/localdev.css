@@ -1,0 +1,47 @@
+header {
+  display: none !important;
+}
+.main-container,
+.meta-message,
+.usermenu,
+#notification-container {
+  top: 0 !important;
+}
+
+#menu-explore,
+#menu-tutorials,
+#menu-help,
+#menu-community,
+#menu-about {
+  display: none !important;
+}
+
+#projects-search {
+  display: none !important;
+}
+
+#header-progress-summary {
+  display: none !important;
+}
+
+#user-progress-notifications {
+  display: none !important;
+}
+
+#notification-container {
+  display: none !important;
+}
+
+#language-setting {
+  display: none !important;
+}
+
+div.profile,
+div.username {
+  display: none !important;
+}
+
+.ogg-safari-note {
+  display: none !important;
+}
+

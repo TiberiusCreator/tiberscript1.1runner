@@ -1,0 +1,29 @@
+SaveData = class
+  init(name) = function
+    this.name = name
+  end
+  key(field) = function
+    return this.name + "." + field
+  end
+  get(field, fallback) = function
+    local v = storage.get(this.key(field))
+    if v == null then return fallback end
+    return v
+  end
+  set(field, value) = function
+    storage.set(this.key(field), value)
+  end
+  has(field) = function
+    return storage.get(this.key(field)) != null
+  end
+  forget(field) = function
+    storage.set(this.key(field), null)
+  end
+  best(field, value) = function
+    if value > this.get(field, 0) then
+      this.set(field, value)
+      return true
+    end
+    return false
+  end
+end

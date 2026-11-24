@@ -1,0 +1,35 @@
+div.vc#vc
+  div.vc-top
+    div.vc-title
+      h1 <i class="fas fa-code-branch"></i> #{translator.get("Version Control")}
+      p #{translator.get("Save your project as a version whenever it is in a state you like, then travel back and forth between versions. Nothing is ever lost: before the project changes version, what it held is saved as a version too.")}
+    div.vc-now#vc-now
+
+  div.vc-main
+    div.vc-timeline-wrap
+      div.vc-timeline-head
+        span #{translator.get("Versions")}
+        label.vc-filter
+          input#vc-show-auto(type="checkbox" checked)
+          span #{translator.get("show automatic")}
+      div.vc-timeline#vc-timeline
+    div.vc-detail#vc-detail
+
+  details.vc-sync
+    summary <i class="fas fa-sync"></i> #{translator.get("Copy files from another project")}
+    p #{translator.get("Select the project you want to use as synchronization source. New files and changes will be copied from the selected source project, to the project which is currently opened.")}
+    select.select1#project-sync-source
+      option(disabled selected) Select source
+    div#project-sync-list
+    div#project-sync-proceed
+      p #{translator.get("If you have reviewed the synchronization details above and wish to proceed, type SYNC NOW in the text field below and then click the button to proceed.")}
+      input.input1(placeholder="SYNC NOW" value="")
+      div.proceed.button1 <i class="fa fa-check" ></i> PROCEED
+
+  div.vc-modal#vc-modal
+    div.vc-dialog
+      h2#vc-modal-title
+      div#vc-modal-body
+      div.vc-dialog-buttons
+        div.vc-btn.vc-ghost#vc-modal-cancel #{translator.get("Cancel")}
+        div.vc-btn#vc-modal-ok OK

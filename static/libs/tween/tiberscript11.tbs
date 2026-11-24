@@ -1,0 +1,38 @@
+Tweener = class
+  init(from, to, frames, easing) = function
+    this.from = from
+    this.to = to
+    this.frames = max(1, frames)
+    this.easing = easing
+    this.t = 0
+    this.value = from
+  end
+  ease(k) = function
+    if this.easing == "in" then return k * k end
+    if this.easing == "out" then return 1 - (1 - k) * (1 - k) end
+    if this.easing == "inout" then
+      if k < 0.5 then return 2 * k * k end
+      return 1 - pow(-2 * k + 2, 2) / 2
+    end
+    if this.easing == "back" then return 2.70158 * k * k * k - 1.70158 * k * k end
+    if this.easing == "bounce" then return 1 - abs(cos(k * PI * 2.5)) * (1 - k) end
+    if this.easing == "elastic" then
+      if k == 0 or k == 1 then return k end
+      return pow(2, -10 * k) * sin((k * 10 - 0.75) * 2.0944) + 1
+    end
+    if this.easing == "smooth" then return k * k * (3 - 2 * k) end
+    return k
+  end
+  step() = function
+    if this.t < this.frames then this.t += 1 end
+    this.value = this.from + (this.to - this.from) * this.ease(this.t / this.frames)
+    return this.value
+  end
+  done() = function
+    return this.t >= this.frames
+  end
+  restart() = function
+    this.t = 0
+    this.value = this.from
+  end
+end

@@ -1,0 +1,31 @@
+Timer = class
+  init(frames, repeating) = function
+    this.frames = max(1, frames)
+    this.repeating = repeating
+    this.left = this.frames
+    this.running = true
+    this.fired = 0
+  end
+  tick() = function
+    if not this.running then return false end
+    this.left -= 1
+    if this.left > 0 then return false end
+    this.fired += 1
+    if this.repeating then
+      this.left = this.frames
+    else
+      this.running = false
+    end
+    return true
+  end
+  progress() = function
+    return 1 - this.left / this.frames
+  end
+  reset() = function
+    this.left = this.frames
+    this.running = true
+  end
+  stop() = function
+    this.running = false
+  end
+end
