@@ -743,7 +743,11 @@ this.Runtime = (function() {
 
   Runtime.prototype.stop = function() {
     this.stopped = true;
-    return this.audio.cancelBeeps();
+    if (this.audio.pauseAll != null) {
+      return this.audio.pauseAll();
+    } else {
+      return this.audio.cancelBeeps();
+    }
   };
 
   Runtime.prototype.stepForward = function() {
@@ -760,6 +764,9 @@ this.Runtime = (function() {
   Runtime.prototype.resume = function() {
     if (this.stopped) {
       this.stopped = false;
+      if (this.audio.resumeAll != null) {
+        this.audio.resumeAll();
+      }
       return requestAnimationFrame((function(_this) {
         return function() {
           return _this.timer();

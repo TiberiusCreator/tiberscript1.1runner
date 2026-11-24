@@ -8,7 +8,7 @@
 
 **Special Thanks to:** gilles who created microStudio and created microScript!
 
-> **This is the 1.1 Handbook, checked on 11/23/2026.** It describes TiberScript 1.1 exactly as its engine runs it, and every example in it runs. The 1.1 Tutorial teaches the same things one lesson at a time.
+> **This is the 1.1 Handbook, checked on 11/24/2026.** It describes TiberScript 1.1 exactly as its engine runs it, and every example in it runs. The 1.1 Tutorial teaches the same things one lesson at a time.
 
 ---
 
@@ -636,6 +636,7 @@ These are microStudio's own, the same ones every other microStudio language read
 
 * **`touch.touching`** is 1 while a finger is on the screen, **`touch.x`** and **`touch.y`** are where the first one is, and **`touch.touches`** is a list of every finger, each with an `x` and a `y`.
 * **`gamepad.A`**, **`gamepad.B`**, **`gamepad.X`**, **`gamepad.Y`**, **`gamepad.LB`**, **`gamepad.RB`**, **`gamepad.UP`**, **`gamepad.DOWN`**, **`gamepad.LEFT`**, **`gamepad.RIGHT`**, **`gamepad.MENU`** are 1 while held, and **`gamepad.press.A`** (and so on) is 1 on the frame it is pressed.
+* The buttons are named by where they are, as on an Xbox controller: **A** is the bottom face button, **B** the right one, **X** the left one and **Y** the top one, on every controller and in every browser, Sony's and Nintendo's included. The D pad and both sticks move `UP`, `DOWN`, `LEFT` and `RIGHT`.
 
 ```tiberscript
 if touch.touching and touch.x > 0 then player.x += 3 end

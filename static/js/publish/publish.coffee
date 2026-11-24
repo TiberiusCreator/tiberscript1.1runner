@@ -21,6 +21,7 @@ class @Publish
     @builders = []
     @builders.push new AppBuild(@app,"android")
     @builders.push new AppBuild(@app,"windows")
+    @builders.push new AppBuild(@app,"windowslite")
     @builders.push new AppBuild(@app,"macos")
     @builders.push new AppBuild(@app,"macoslite")
     @builders.push new AppBuild(@app,"linux")

@@ -478,7 +478,7 @@ class @Runtime
 
   stop:()->
     @stopped = true
-    @audio.cancelBeeps()
+    if @audio.pauseAll? then @audio.pauseAll() else @audio.cancelBeeps()
 
   stepForward:()->
     if @stopped
@@ -491,6 +491,7 @@ class @Runtime
   resume:()->
     if @stopped
       @stopped = false
+      @audio.resumeAll() if @audio.resumeAll?
       requestAnimationFrame(()=>@timer())
 
   timer:()->

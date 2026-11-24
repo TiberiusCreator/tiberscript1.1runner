@@ -288,6 +288,61 @@ this.AudioCore = (function() {
     return this.stopAll();
   };
 
+  AudioCore.prototype.pauseAll = function() {
+    var err, j, len, p, ref, song;
+    this.paused_songs = (function() {
+      var j, len, ref, results;
+      ref = this.playing;
+      results = [];
+      for (j = 0, len = ref.length; j < len; j++) {
+        p = ref[j];
+        if (p instanceof Music && p.playing) {
+          results.push(p);
+        }
+      }
+      return results;
+    }).call(this);
+    ref = this.paused_songs;
+    for (j = 0, len = ref.length; j < len; j++) {
+      song = ref[j];
+      try {
+        song.tag.pause();
+      } catch (error) {
+        err = error;
+      }
+    }
+    try {
+      if ((this.context != null) && this.context.state === "running") {
+        this.context.suspend();
+      }
+      this.suspended_by_pause = true;
+    } catch (error) {
+      err = error;
+    }
+  };
+
+  AudioCore.prototype.resumeAll = function() {
+    var err, j, len, ref, song;
+    if (this.suspended_by_pause) {
+      this.suspended_by_pause = false;
+      try {
+        if ((this.context != null) && this.context.state === "suspended") {
+          this.context.resume();
+        }
+      } catch (error) {
+        err = error;
+      }
+    }
+    ref = this.paused_songs || [];
+    for (j = 0, len = ref.length; j < len; j++) {
+      song = ref[j];
+      if (song.playing) {
+        song.start();
+      }
+    }
+    this.paused_songs = [];
+  };
+
   AudioCore.prototype.addPlaying = function(item) {
     if (this.playing.indexOf(item) < 0) {
       return this.playing.push(item);

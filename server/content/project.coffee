@@ -222,9 +222,18 @@ class @Project
     @update_project_size = true
 
   deleteFileInfo:(file)->
+    old = @files[file]
+    if old? and old.version > 0
+      retired = @record.get().retired_versions or {}
+      retired[file] = Math.max(retired[file] or 0,old.version)
+      @set "retired_versions",retired
     delete @files[file]
     @set "files",@files
     @update_project_size = true
+
+  getRetiredVersion:(file)->
+    retired = @record.get().retired_versions
+    if retired? and retired[file] > 0 then retired[file] else 0
 
   getSize:()->
     if @update_project_size

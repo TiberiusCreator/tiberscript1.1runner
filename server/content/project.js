@@ -311,9 +311,26 @@ this.Project = (function() {
   };
 
   Project.prototype.deleteFileInfo = function(file) {
+    var old, retired;
+    old = this.files[file];
+    if ((old != null) && old.version > 0) {
+      retired = this.record.get().retired_versions || {};
+      retired[file] = Math.max(retired[file] || 0, old.version);
+      this.set("retired_versions", retired);
+    }
     delete this.files[file];
     this.set("files", this.files);
     return this.update_project_size = true;
+  };
+
+  Project.prototype.getRetiredVersion = function(file) {
+    var retired;
+    retired = this.record.get().retired_versions;
+    if ((retired != null) && retired[file] > 0) {
+      return retired[file];
+    } else {
+      return 0;
+    }
   };
 
   Project.prototype.getSize = function() {

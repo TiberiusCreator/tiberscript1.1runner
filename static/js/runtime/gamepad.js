@@ -6,6 +6,9 @@ this.Gamepad = (function() {
     try {
       if (navigator.getGamepads != null) {
         pads = navigator.getGamepads();
+        if ((typeof window !== "undefined" && window !== null) && (window.PadLayouts != null)) {
+          pads = window.PadLayouts.standardize(pads);
+        }
         if (this.index < pads.length && (pads[this.index] != null)) {
           this.pad = pads[this.index];
         }
@@ -48,6 +51,9 @@ this.Gamepad = (function() {
     var angle, base, connected, err, i, j, key, l, len, len1, len2, len3, m, n, o, p, pad, pad_count, pads, q, r, ref, ref1, ref2, ref3, ref4, ref5, ref6, value, x, y;
     try {
       pads = navigator.getGamepads();
+      if ((typeof window !== "undefined" && window !== null) && (window.PadLayouts != null)) {
+        pads = window.PadLayouts.standardize(pads);
+      }
     } catch (error1) {
       err = error1;
       return;

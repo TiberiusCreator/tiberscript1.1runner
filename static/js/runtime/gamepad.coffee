@@ -3,6 +3,7 @@ class @Gamepad
     try
       if navigator.getGamepads?
         pads = navigator.getGamepads()
+        pads = window.PadLayouts.standardize(pads) if window? and window.PadLayouts?
         if @index < pads.length and pads[@index]?
           @pad = pads[@index]
     catch error
@@ -40,6 +41,7 @@ class @Gamepad
   update:()->
     try
       pads = navigator.getGamepads()
+      pads = window.PadLayouts.standardize(pads) if window? and window.PadLayouts?
     catch err
       return
 

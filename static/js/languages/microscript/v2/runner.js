@@ -150,6 +150,8 @@ this.Runner = (function() {
     if (name === "draw" || name === "update" || name === "serverUpdate") {
       if (this.microvm.context.global[name] != null) {
         this.main_thread.addCall(name + "()");
+      } else if (name !== "draw" && (this.updateControls != null)) {
+        this.updateControls();
       }
       return;
     }

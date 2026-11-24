@@ -180,6 +180,29 @@ class @AudioCore
 
     @stopAll()
 
+  pauseAll:()->
+    @paused_songs = (p for p in @playing when p instanceof Music and p.playing)
+    for song in @paused_songs
+      try
+        song.tag.pause()
+      catch err
+    try
+      @context.suspend() if @context? and @context.state == "running"
+      @suspended_by_pause = true
+    catch err
+    return
+
+  resumeAll:()->
+    if @suspended_by_pause
+      @suspended_by_pause = false
+      try
+        @context.resume() if @context? and @context.state == "suspended"
+      catch err
+    for song in (@paused_songs or [])
+      song.start() if song.playing
+    @paused_songs = []
+    return
+
   addPlaying:(item)->
     @playing.push item if @playing.indexOf(item) < 0
 

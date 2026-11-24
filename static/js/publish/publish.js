@@ -30,6 +30,7 @@ this.Publish = (function() {
     this.builders = [];
     this.builders.push(new AppBuild(this.app, "android"));
     this.builders.push(new AppBuild(this.app, "windows"));
+    this.builders.push(new AppBuild(this.app, "windowslite"));
     this.builders.push(new AppBuild(this.app, "macos"));
     this.builders.push(new AppBuild(this.app, "macoslite"));
     this.builders.push(new AppBuild(this.app, "linux"));

@@ -339,6 +339,7 @@ class @ProjectManager
     if version == 0 # new file
       if not session.server.rate_limiter.accept("create_file_user",session.user.id)
         return
+      version = @project.getRetiredVersion(data.file) if @project.getRetiredVersion?
 
     file = "#{@project.owner.id}/#{@project.id}/#{data.file}"
 

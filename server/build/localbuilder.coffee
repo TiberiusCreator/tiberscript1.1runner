@@ -23,9 +23,11 @@ class @LocalBuilder
     @downloads = {}
     @swift = process.platform == "darwin" and @which("xcrun")
     @android = @findAndroid()
+    @csharp = @findCSharp()
 
   supports:(target)->
     return !!@swift if target == "macoslite"
+    return @csharp? or fs.existsSync(path.join(__dirname, "player", "windows-player.exe")) if target == "windowslite"
     return process.platform == "darwin" if target == "macos"
     return @android? if target == "android"
     @ELECTRON_TARGETS[target]?
@@ -67,6 +69,18 @@ class @LocalBuilder
     java: java
     exe: exe
 
+  findCSharp:()->
+    refs = path.join @cache, "netfx48"
+    return null if not fs.existsSync path.join(refs, "mscorlib.dll")
+    roots = [process.env.DOTNET_ROOT, "/usr/local/share/dotnet", "/opt/homebrew/share/dotnet", "/usr/share/dotnet", "/usr/lib/dotnet"]
+    roots.push path.join(process.env.ProgramFiles, "dotnet") if process.env.ProgramFiles?
+    exe = if process.platform == "win32" then "dotnet.exe" else "dotnet"
+    for root in roots when root? and fs.existsSync(path.join(root, exe)) and fs.existsSync(path.join(root, "sdk"))
+      sdks = fs.readdirSync(path.join(root, "sdk")).filter((d)-> fs.existsSync(path.join(root, "sdk", d, "Roslyn", "bincore", "csc.dll"))).sort()
+      if sdks.length > 0
+        return { dotnet: path.join(root, exe), csc: path.join(root, "sdk", sdks[sdks.length - 1], "Roslyn", "bincore", "csc.dll"), refs: refs }
+    null
+
   isActive:()-> true
 
   which:(cmd)->
@@ -96,6 +110,8 @@ class @LocalBuilder
       step "Packing", 20
       if build.target == "macoslite"
         @buildMacOS(project, zip, step)
+      else if build.target == "windowslite"
+        @buildWindowsLite(project, zip, step)
       else if build.target == "macos"
         @buildElectronMac(project, zip, step)
       else if build.target == "android"
@@ -273,6 +289,110 @@ class @LocalBuilder
       @exec "iconutil", ["-c", "icns", set, "-o", path.join(resources, "AppIcon.icns")]
     .then =>
       fs.rmSync set, { recursive: true, force: true }
+
+
+  windowsIcon:(png, target)->
+    return Promise.reject(new Error("no icon1024.png")) if not fs.existsSync png
+    Jimp = require path.join(__dirname, "..", "jimpcompat.js")
+    new Promise (resolve, reject)=>
+      Jimp.read png, (err, img)=>
+        return reject(err) if err
+        sizes = [256, 64, 48, 32, 16]
+        jobs = sizes.map (size)=>
+          new Promise (done, fail)=>
+            img.clone().resize(size, size, Jimp.RESIZE_NEAREST_NEIGHBOR).getBuffer Jimp.MIME_PNG, (err, buffer)=>
+              if err then fail(err) else done(buffer)
+        Promise.all(jobs).then (pngs)=>
+          header = Buffer.alloc 6
+          header.writeUInt16LE 0, 0
+          header.writeUInt16LE 1, 2
+          header.writeUInt16LE pngs.length, 4
+          offset = 6 + 16 * pngs.length
+          entries = []
+          for buffer, i in pngs
+            entry = Buffer.alloc 16
+            entry.writeUInt8 (if sizes[i] >= 256 then 0 else sizes[i]), 0
+            entry.writeUInt8 (if sizes[i] >= 256 then 0 else sizes[i]), 1
+            entry.writeUInt16LE 1, 4
+            entry.writeUInt16LE 32, 6
+            entry.writeUInt32LE buffer.length, 8
+            entry.writeUInt32LE offset, 12
+            offset += buffer.length
+            entries.push entry
+          fs.writeFileSync target, Buffer.concat([header].concat(entries, pngs))
+          resolve target
+        , reject
+
+  windowsLauncher:(name)->
+    folder = name.replace(/%/g, "%%")
+    [
+      "@echo off"
+      "setlocal"
+      "set \"GAME=%~dp0game\\index.html\""
+      "set \"GAME=%GAME:\\=/%\""
+      "set \"DATA=%LOCALAPPDATA%\\microStudio games\\#{folder}\\browser\""
+      "set \"EDGE=\""
+      "for %%e in (\"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" \"%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe\") do if not defined EDGE if exist \"%%~e\" set \"EDGE=%%~e\""
+      "if not defined EDGE ("
+      "  echo This game plays in Microsoft Edge, which was not found on this computer."
+      "  pause"
+      "  exit /b 1"
+      ")"
+      "start \"\" \"%EDGE%\" --app=\"file:///%GAME%\" --user-data-dir=\"%DATA%\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --window-size=1280,760"
+      ""
+    ].join("\r\n")
+
+  windowsPlayer:(work, name, icon)->
+    prebuilt = path.join __dirname, "player", "windows-player.exe"
+    target = path.join work, "#{name}.exe"
+    if not @csharp?
+      fs.copyFileSync prebuilt, target
+      return Promise.resolve target
+    args = ["-nologo", "-noconfig", "-nostdlib+", "-target:winexe", "-platform:anycpu", "-optimize+", "-langversion:7.3"]
+    for dll in ["mscorlib.dll", "System.dll", "System.Core.dll"]
+      args.push "-r:" + path.join(@csharp.refs, dll)
+    args.push "-win32icon:" + icon if icon? and fs.existsSync icon
+    args.push "-out:" + target, path.join(__dirname, "player", "windows.cs")
+    @exec(@csharp.dotnet, [@csharp.csc].concat(args)).then =>
+      target
+    , (err)=>
+      console.info "the small Windows player was not compiled: #{err.message}"
+      fs.copyFileSync prebuilt, target
+      target
+
+  buildWindowsLite:(project, gameZip, step)->
+    name = @safeName project
+    work = path.join @work, "#{project.id}-windowslite"
+    output = path.join @out, "#{project.slug}-windows-small.zip"
+    fs.rmSync work, { recursive: true, force: true }
+    fs.mkdirSync work, { recursive: true }
+    step "Copying the game", 35
+    @writeZipTo(gameZip, path.join(work, "game")).then =>
+      step "Making the icon", 50
+      @windowsIcon(path.join(work, "game", "icon1024.png"), path.join(work, "game.ico")).catch (err)=>
+        console.info "no icon: #{err.message}"
+        null
+    .then (icon)=>
+      step "Compiling the player", 65
+      @windowsPlayer work, name, icon
+    .then (exe)=>
+      step "Zipping", 85
+      out = new JSZip()
+      top = out.folder name
+      top.file "#{name}.exe", fs.readFileSync(exe), { binary: true }
+      for [relative, full] in @listFiles(path.join(work, "game"))
+        top.file "game/#{relative}", fs.createReadStream(full), { binary: true }
+      top.file "Play #{name}.cmd", @windowsLauncher(name)
+      top.file "README.txt", "Run #{name}.exe to play #{name}. Keep the folder named game next to it.\r\nIf Windows says it blocked #{name}.exe (Smart App Control blocks programs it does not know yet), run Play #{name}.cmd instead: it starts the same game with Windows' own programs.\r\nThe game plays in a Microsoft Edge app window, as Windows 10 and 11 have Edge built in. F11 switches full screen.\r\nSaves are kept in %LOCALAPPDATA%\\microStudio games\\#{name}.\r\n"
+      new Promise (resolve, reject)=>
+        fs.rmSync output, { force: true }
+        out.generateNodeStream({ type: "nodebuffer", streamFiles: true, compression: "DEFLATE", compressionOptions: { level: 6 } })
+          .pipe(fs.createWriteStream(output))
+          .on("finish", => resolve output)
+          .on("error", reject)
+    .then (file)=>
+      fs.rmSync work, { recursive: true, force: true }
+      file
 
 
   javaEnv:()->

@@ -511,6 +511,9 @@ this.ProjectManager = (function() {
       if (!session.server.rate_limiter.accept("create_file_user", session.user.id)) {
         return;
       }
+      if (this.project.getRetiredVersion != null) {
+        version = this.project.getRetiredVersion(data.file);
+      }
     }
     file = this.project.owner.id + "/" + this.project.id + "/" + data.file;
     if (data.content != null) {

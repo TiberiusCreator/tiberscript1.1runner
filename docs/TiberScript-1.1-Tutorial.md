@@ -1,6 +1,6 @@
 # TiberScript 1.1 Tutorial!
 
-> **This is the 1.1 Tutorial, checked on 11/23/2026.** Every example runs on the TiberScript 1.1 engine. The 1.1 Handbook has everything this course teaches in full.
+> **This is the 1.1 Tutorial, checked on 11/24/2026.** Every example runs on the TiberScript 1.1 engine. The 1.1 Handbook has everything this course teaches in full.
 
 ## 1. Welcome to TiberScript 1.1
 

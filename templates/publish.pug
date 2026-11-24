@@ -105,6 +105,19 @@ div.publish-box#publish-box-windows
   p.build-note
   div.clear
 
+div.publish-box#publish-box-windowslite
+  img.title(src="/img/windows.svg")
+  div.action-box#windowslite-export
+    div.publish-button
+      i.fa.fa-wrench
+      | #{translator.get("Build for Windows (small)")}
+
+  h2 #{translator.get("Build for Windows (small)")} <span class="beta">beta</span>
+  p #{translator.get("A small app: the game's files with a .exe of a few KB that opens them in a Microsoft Edge app window, as Edge is part of Windows 10 and 11.")}
+  p.build-hint #{translator.get("Built on this computer with no download. Unzip it and run the .exe, or the Play .cmd beside it where Windows blocks a new program it does not know yet (Smart App Control); both keep the same saves. The Electron build above does not need Edge.")}
+  p.build-note
+  div.clear
+
 
 div.publish-box#publish-box-macos
   img.title(src="/img/macos.svg")

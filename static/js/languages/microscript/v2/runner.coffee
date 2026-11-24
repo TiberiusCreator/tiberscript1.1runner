@@ -119,6 +119,8 @@ class @Runner
     if name == "draw" or name == "update" or name == "serverUpdate"
       if @microvm.context.global[name]?
         @main_thread.addCall "#{name}()"
+      else if name != "draw" and @updateControls?
+        @updateControls()
       return
 
     if @microvm.context.global[name]?
@@ -303,3 +305,4 @@ class @Thread
     @interface.status = "stopped"
     @terminated = true
     1
+

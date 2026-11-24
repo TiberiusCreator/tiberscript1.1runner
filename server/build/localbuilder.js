@@ -58,11 +58,15 @@ this.LocalBuilder = (function() {
     this.downloads = {};
     this.swift = process.platform === "darwin" && this.which("xcrun");
     this.android = this.findAndroid();
+    this.csharp = this.findCSharp();
   }
 
   LocalBuilder.prototype.supports = function(target) {
     if (target === "macoslite") {
       return !!this.swift;
+    }
+    if (target === "windowslite") {
+      return (this.csharp != null) || fs.existsSync(path.join(__dirname, "player", "windows-player.exe"));
     }
     if (target === "macos") {
       return process.platform === "darwin";
@@ -144,6 +148,36 @@ this.LocalBuilder = (function() {
     };
   };
 
+  LocalBuilder.prototype.findCSharp = function() {
+    var exe, l, len, refs, root, roots, sdks;
+    refs = path.join(this.cache, "netfx48");
+    if (!fs.existsSync(path.join(refs, "mscorlib.dll"))) {
+      return null;
+    }
+    roots = [process.env.DOTNET_ROOT, "/usr/local/share/dotnet", "/opt/homebrew/share/dotnet", "/usr/share/dotnet", "/usr/lib/dotnet"];
+    if (process.env.ProgramFiles != null) {
+      roots.push(path.join(process.env.ProgramFiles, "dotnet"));
+    }
+    exe = process.platform === "win32" ? "dotnet.exe" : "dotnet";
+    for (l = 0, len = roots.length; l < len; l++) {
+      root = roots[l];
+      if (!((root != null) && fs.existsSync(path.join(root, exe)) && fs.existsSync(path.join(root, "sdk")))) {
+        continue;
+      }
+      sdks = fs.readdirSync(path.join(root, "sdk")).filter(function(d) {
+        return fs.existsSync(path.join(root, "sdk", d, "Roslyn", "bincore", "csc.dll"));
+      }).sort();
+      if (sdks.length > 0) {
+        return {
+          dotnet: path.join(root, exe),
+          csc: path.join(root, "sdk", sdks[sdks.length - 1], "Roslyn", "bincore", "csc.dll"),
+          refs: refs
+        };
+      }
+    }
+    return null;
+  };
+
   LocalBuilder.prototype.isActive = function() {
     return true;
   };
@@ -190,6 +224,8 @@ this.LocalBuilder = (function() {
         step("Packing", 20);
         if (build.target === "macoslite") {
           return _this.buildMacOS(project, zip, step);
+        } else if (build.target === "windowslite") {
+          return _this.buildWindowsLite(project, zip, step);
         } else if (build.target === "macos") {
           return _this.buildElectronMac(project, zip, step);
         } else if (build.target === "android") {
@@ -498,6 +534,167 @@ this.LocalBuilder = (function() {
           recursive: true,
           force: true
         });
+      };
+    })(this));
+  };
+
+  LocalBuilder.prototype.windowsIcon = function(png, target) {
+    var Jimp;
+    if (!fs.existsSync(png)) {
+      return Promise.reject(new Error("no icon1024.png"));
+    }
+    Jimp = require(path.join(__dirname, "..", "jimpcompat.js"));
+    return new Promise((function(_this) {
+      return function(resolve, reject) {
+        return Jimp.read(png, function(err, img) {
+          var jobs, sizes;
+          if (err) {
+            return reject(err);
+          }
+          sizes = [256, 64, 48, 32, 16];
+          jobs = sizes.map(function(size) {
+            return new Promise(function(done, fail) {
+              return img.clone().resize(size, size, Jimp.RESIZE_NEAREST_NEIGHBOR).getBuffer(Jimp.MIME_PNG, function(err, buffer) {
+                if (err) {
+                  return fail(err);
+                } else {
+                  return done(buffer);
+                }
+              });
+            });
+          });
+          return Promise.all(jobs).then(function(pngs) {
+            var buffer, entries, entry, header, i, l, len, offset;
+            header = Buffer.alloc(6);
+            header.writeUInt16LE(0, 0);
+            header.writeUInt16LE(1, 2);
+            header.writeUInt16LE(pngs.length, 4);
+            offset = 6 + 16 * pngs.length;
+            entries = [];
+            for (i = l = 0, len = pngs.length; l < len; i = ++l) {
+              buffer = pngs[i];
+              entry = Buffer.alloc(16);
+              entry.writeUInt8((sizes[i] >= 256 ? 0 : sizes[i]), 0);
+              entry.writeUInt8((sizes[i] >= 256 ? 0 : sizes[i]), 1);
+              entry.writeUInt16LE(1, 4);
+              entry.writeUInt16LE(32, 6);
+              entry.writeUInt32LE(buffer.length, 8);
+              entry.writeUInt32LE(offset, 12);
+              offset += buffer.length;
+              entries.push(entry);
+            }
+            fs.writeFileSync(target, Buffer.concat([header].concat(entries, pngs)));
+            return resolve(target);
+          }, reject);
+        });
+      };
+    })(this));
+  };
+
+  LocalBuilder.prototype.windowsLauncher = function(name) {
+    var folder;
+    folder = name.replace(/%/g, "%%");
+    return ["@echo off", "setlocal", "set \"GAME=%~dp0game\\index.html\"", "set \"GAME=%GAME:\\=/%\"", "set \"DATA=%LOCALAPPDATA%\\microStudio games\\" + folder + "\\browser\"", "set \"EDGE=\"", "for %%e in (\"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" \"%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe\") do if not defined EDGE if exist \"%%~e\" set \"EDGE=%%~e\"", "if not defined EDGE (", "  echo This game plays in Microsoft Edge, which was not found on this computer.", "  pause", "  exit /b 1", ")", "start \"\" \"%EDGE%\" --app=\"file:///%GAME%\" --user-data-dir=\"%DATA%\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --window-size=1280,760", ""].join("\r\n");
+  };
+
+  LocalBuilder.prototype.windowsPlayer = function(work, name, icon) {
+    var args, dll, l, len, prebuilt, ref, target;
+    prebuilt = path.join(__dirname, "player", "windows-player.exe");
+    target = path.join(work, name + ".exe");
+    if (this.csharp == null) {
+      fs.copyFileSync(prebuilt, target);
+      return Promise.resolve(target);
+    }
+    args = ["-nologo", "-noconfig", "-nostdlib+", "-target:winexe", "-platform:anycpu", "-optimize+", "-langversion:7.3"];
+    ref = ["mscorlib.dll", "System.dll", "System.Core.dll"];
+    for (l = 0, len = ref.length; l < len; l++) {
+      dll = ref[l];
+      args.push("-r:" + path.join(this.csharp.refs, dll));
+    }
+    if ((icon != null) && fs.existsSync(icon)) {
+      args.push("-win32icon:" + icon);
+    }
+    args.push("-out:" + target, path.join(__dirname, "player", "windows.cs"));
+    return this.exec(this.csharp.dotnet, [this.csharp.csc].concat(args)).then((function(_this) {
+      return function() {
+        return target;
+      };
+    })(this), (function(_this) {
+      return function(err) {
+        console.info("the small Windows player was not compiled: " + err.message);
+        fs.copyFileSync(prebuilt, target);
+        return target;
+      };
+    })(this));
+  };
+
+  LocalBuilder.prototype.buildWindowsLite = function(project, gameZip, step) {
+    var name, output, work;
+    name = this.safeName(project);
+    work = path.join(this.work, project.id + "-windowslite");
+    output = path.join(this.out, project.slug + "-windows-small.zip");
+    fs.rmSync(work, {
+      recursive: true,
+      force: true
+    });
+    fs.mkdirSync(work, {
+      recursive: true
+    });
+    step("Copying the game", 35);
+    return this.writeZipTo(gameZip, path.join(work, "game")).then((function(_this) {
+      return function() {
+        step("Making the icon", 50);
+        return _this.windowsIcon(path.join(work, "game", "icon1024.png"), path.join(work, "game.ico"))["catch"](function(err) {
+          console.info("no icon: " + err.message);
+          return null;
+        });
+      };
+    })(this)).then((function(_this) {
+      return function(icon) {
+        step("Compiling the player", 65);
+        return _this.windowsPlayer(work, name, icon);
+      };
+    })(this)).then((function(_this) {
+      return function(exe) {
+        var full, l, len, out, ref, ref1, relative, top;
+        step("Zipping", 85);
+        out = new JSZip();
+        top = out.folder(name);
+        top.file(name + ".exe", fs.readFileSync(exe), {
+          binary: true
+        });
+        ref = _this.listFiles(path.join(work, "game"));
+        for (l = 0, len = ref.length; l < len; l++) {
+          ref1 = ref[l], relative = ref1[0], full = ref1[1];
+          top.file("game/" + relative, fs.createReadStream(full), {
+            binary: true
+          });
+        }
+        top.file("Play " + name + ".cmd", _this.windowsLauncher(name));
+        top.file("README.txt", "Run " + name + ".exe to play " + name + ". Keep the folder named game next to it.\r\nIf Windows says it blocked " + name + ".exe (Smart App Control blocks programs it does not know yet), run Play " + name + ".cmd instead: it starts the same game with Windows' own programs.\r\nThe game plays in a Microsoft Edge app window, as Windows 10 and 11 have Edge built in. F11 switches full screen.\r\nSaves are kept in %LOCALAPPDATA%\\microStudio games\\" + name + ".\r\n");
+        return new Promise(function(resolve, reject) {
+          fs.rmSync(output, {
+            force: true
+          });
+          return out.generateNodeStream({
+            type: "nodebuffer",
+            streamFiles: true,
+            compression: "DEFLATE",
+            compressionOptions: {
+              level: 6
+            }
+          }).pipe(fs.createWriteStream(output)).on("finish", function() {
+            return resolve(output);
+          }).on("error", reject);
+        });
+      };
+    })(this)).then((function(_this) {
+      return function(file) {
+        fs.rmSync(work, {
+          recursive: true,
+          force: true
+        });
+        return file;
       };
     })(this));
   };
