@@ -9,4 +9,6 @@ server/blocked_ips.txt
 server/blocked_ips.bak
 server/greenlock.d
 server/.greenlockrc
+server/native/hidhelper
+server/native/blehelper
 .tb11-build

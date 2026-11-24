@@ -1,4 +1,4 @@
-var BanIP, BuildManager, Content, DB, FileStorage, RateLimiter, Session, TiberLibraries, WebApp, WebSocket, compression, cookieParser, express, fs, morgan, path, process,
+var BanIP, BuildManager, Content, DB, FileStorage, HidBridge, RateLimiter, Session, TiberLibraries, WebApp, WebSocket, compression, cookieParser, express, fs, morgan, path, process,
   bind = function(fn, me){ return function(){ return fn.apply(me, arguments); }; };
 
 compression = require("compression");
@@ -34,6 +34,8 @@ process = require("process");
 morgan = require("morgan");
 
 BanIP = require(__dirname + "/banip.js");
+
+HidBridge = require(__dirname + "/hidbridge.js");
 
 this.Server = (function() {
   function Server(config, callback1) {
@@ -289,6 +291,8 @@ this.Server = (function() {
       maxPayload: this.config.standalone ? 1000000000 : 40000000
     });
     this.sessions = [];
+    this.hid_bridge = new HidBridge();
+    console.info("controller bridge: " + (this.hid_bridge.available ? "on (controllers are read on this computer as their reports arrive, for every browser, by " + this.hid_bridge.way + ")" : "off. To turn it on: npm install node-hid in the server folder, then start the server again"));
     this.io.on("connection", (function(_this) {
       return function(socket, request) {
         var err;
@@ -299,6 +303,9 @@ this.Server = (function() {
             err = error;
           }
           return;
+        }
+        if ((request.url != null) && request.url.split("?")[0] === "/hidbridge") {
+          return _this.hid_bridge.connection(socket, request);
         }
         socket.request = request;
         if (_this.PROXY) {

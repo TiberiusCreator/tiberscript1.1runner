@@ -16,6 +16,7 @@ process = require "process"
 morgan = require "morgan"
 
 BanIP = require __dirname+"/banip.js"
+HidBridge = require __dirname+"/hidbridge.js"
 
 class @Server
   constructor:(@config={},@callback)->
@@ -207,6 +208,8 @@ class @Server
 
     @sessions = []
 
+    @hid_bridge = new HidBridge()
+    console.info "controller bridge: " + (if @hid_bridge.available then "on (controllers are read on this computer as their reports arrive, for every browser, by #{@hid_bridge.way})" else "off. To turn it on: npm install node-hid in the server folder, then start the server again")
 
     @io.on "connection",(socket,request)=>
       if @ip_ban_enabled and @ban_ip.isBanned(request.ip)
@@ -214,6 +217,9 @@ class @Server
           socket.close()
         catch err
         return
+
+      if request.url? and request.url.split("?")[0] == "/hidbridge"
+        return @hid_bridge.connection socket,request
 
       socket.request = request
       if @PROXY

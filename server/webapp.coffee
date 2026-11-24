@@ -336,6 +336,8 @@ class @WebApp
                       aliases.push "/#{user.nick}/#{s}"
                     resources = "window.ms_storage_aliases = #{JSON.stringify(aliases)};\n" + resources
 
+                  if @server.hid_bridge? and @server.hid_bridge.available
+                    resources = "window.ms_hid_bridge = true;\n" + resources
 
                   if req.query? and req.query.srv?
                     if not @server_funk? or not @server.use_cache

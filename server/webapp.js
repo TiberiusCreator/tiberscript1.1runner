@@ -383,6 +383,9 @@ this.WebApp = (function() {
                       }
                       resources = ("window.ms_storage_aliases = " + (JSON.stringify(aliases)) + ";\n") + resources;
                     }
+                    if ((_this.server.hid_bridge != null) && _this.server.hid_bridge.available) {
+                      resources = "window.ms_hid_bridge = true;\n" + resources;
+                    }
                     if ((req.query != null) && (req.query.srv != null)) {
                       if ((_this.server_funk == null) || !_this.server.use_cache) {
                         _this.server_funk = pug.compileFile("../templates/play/server.pug");

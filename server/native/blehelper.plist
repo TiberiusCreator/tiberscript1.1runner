@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>studio.micro.blehelper</string>
+	<key>CFBundleName</key>
+	<string>microStudio controller helper</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>microStudio reads Switch 2 controllers over Bluetooth so your games can use them.</string>
+</dict>
+</plist>

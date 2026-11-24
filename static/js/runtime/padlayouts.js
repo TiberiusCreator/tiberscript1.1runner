@@ -172,8 +172,25 @@
     return out;
   }
 
+  var DEAD = 0.12;
+  function deadzone(ax) {
+    var out = [];
+    for (var i = 0; i < ax.length; i++) out.push(num(ax[i]));
+    for (var k = 0; k + 1 < out.length && k < 4; k += 2) {
+      var x = out[k], y = out[k + 1], r = Math.sqrt(x * x + y * y);
+      if (r < DEAD) { out[k] = 0; out[k + 1] = 0; }
+      else { var f = Math.min(1, (r - DEAD) / (1 - DEAD)) / r; out[k] = x * f; out[k + 1] = y * f; }
+    }
+    return out;
+  }
+
+  function steady(p) {
+    return { id: p.id, index: p.index, connected: true, mapping: "standard", timestamp: num(p.timestamp), buttons: p.buttons, axes: deadzone(p.axes || []), vibrationActuator: p.vibrationActuator || null, original: p };
+  }
+
   function standard(p) {
-    if (!p || p.connected === false || p.mapping === "standard") return p;
+    if (!p || p.connected === false) return p;
+    if (p.mapping === "standard") return steady(p);
     var info = identify(p.id);
     var s = states[p.id] || (states[p.id] = { hatAxis: -1, moved: false });
     if (!s.moved && anyInput(p)) s.moved = true;
@@ -185,7 +202,7 @@
       var v = Math.max(0, Math.min(1, num(cur[ORDER[i]])));
       buttons.push({ pressed: i === 6 || i === 7 ? v > 0.12 : v > 0.5, touched: v > 0, value: v });
     }
-    return { id: p.id, index: p.index, connected: true, mapping: "standard", timestamp: num(p.timestamp), buttons: buttons, axes: sticks, vibrationActuator: p.vibrationActuator || null, original: p };
+    return { id: p.id, index: p.index, connected: true, mapping: "standard", timestamp: num(p.timestamp), buttons: buttons, axes: deadzone(sticks), vibrationActuator: p.vibrationActuator || null, original: p };
   }
 
   function standardize(list) {
@@ -202,4 +219,3 @@
   if (typeof window !== "undefined") window.PadLayouts = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
-
