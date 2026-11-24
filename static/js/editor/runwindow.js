@@ -210,7 +210,7 @@ this.RunWindow = (function() {
         _this.windowResized();
         document.getElementById("take-picture-button").style.display = "inline-block";
         document.getElementById("record-button").style.display = "inline-block";
-        monitor = _this.app.project.language === "tiberscript_v11";
+        monitor = false;
         document.getElementById("dev-overlay-button").style.display = monitor ? "inline-block" : "none";
         return _this.recordingStopped();
       };

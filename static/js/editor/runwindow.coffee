@@ -126,7 +126,7 @@ class @RunWindow
       @windowResized()
       document.getElementById("take-picture-button").style.display = "inline-block"
       document.getElementById("record-button").style.display = "inline-block"
-      monitor = @app.project.language == "tiberscript_v11"
+      monitor = false
       document.getElementById("dev-overlay-button").style.display = if monitor then "inline-block" else "none"
       @recordingStopped()
 
