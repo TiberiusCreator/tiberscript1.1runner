@@ -2,7 +2,7 @@ class @DevOverlay
   constructor:(@runtime)->
     @visible = false
     try
-      @visible = (window.PageStorage or window.localStorage).getItem(@storeKey()) == "1"
+      (window.PageStorage or window.localStorage).removeItem(@storeKey())
     catch err
     @stats = new FrameStats()
     @frames = []

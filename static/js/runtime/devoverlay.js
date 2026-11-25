@@ -4,7 +4,7 @@ this.DevOverlay = (function() {
     this.runtime = runtime;
     this.visible = false;
     try {
-      this.visible = (window.PageStorage || window.localStorage).getItem(this.storeKey()) === "1";
+      (window.PageStorage || window.localStorage).removeItem(this.storeKey());
     } catch (error) {
       err = error;
     }
