@@ -98,6 +98,10 @@ class @FolderView
 
     if item.getThumbnailURL?
       icon = new Image
+      if (item instanceof ProjectSound or item instanceof ProjectMusic) and window.SoundThumbnailer? and window.AudioContext?
+        icon.onerror = do (icon,item)=> ()=>
+          icon.onerror = null
+          @drawMissingWaveform(icon,item)
       icon.src = item.getThumbnailURL()
       icon.loading = "lazy"
       icon.setAttribute "id","asset-image-#{item.name}"
@@ -135,6 +139,27 @@ class @FolderView
         id: item.name
 
     element
+
+  drawMissingWaveform:(icon,item)->
+    music = item instanceof ProjectMusic
+    fetch(item.getURL()).then((r)-> r.arrayBuffer()).then (buffer)=>
+      ctx = new AudioContext()
+      ctx.decodeAudioData buffer,((decoded)=>
+        thumbnailer = if music then new SoundThumbnailer(decoded,192,64,"hsl(200,80%,60%)") else new SoundThumbnailer(decoded,96,64)
+        url = thumbnailer.canvas.toDataURL()
+        item.thumbnail_url = url
+        icon.src = url
+        ctx.close() if ctx.close?
+        if @manager.app.project? and @manager.app.project.id?
+          @manager.app.client.sendRequest {
+            name: "write_project_file"
+            project: @manager.app.project.id
+            file: item.file
+            thumbnail: url.split(",")[1]
+          },(msg)->
+      ),()->
+        ctx.close() if ctx.close?
+    .catch ()->
 
   setSelectedFolder:(folder,current=@folder)->
     @selected_folder = folder

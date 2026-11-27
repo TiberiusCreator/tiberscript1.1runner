@@ -155,6 +155,16 @@ this.FolderView = (function() {
     }
     if (item.getThumbnailURL != null) {
       icon = new Image;
+      if ((item instanceof ProjectSound || item instanceof ProjectMusic) && (window.SoundThumbnailer != null) && (window.AudioContext != null)) {
+        icon.onerror = (function(_this) {
+          return function(icon, item) {
+            return function() {
+              icon.onerror = null;
+              return _this.drawMissingWaveform(icon, item);
+            };
+          };
+        })(this)(icon, item);
+      }
       icon.src = item.getThumbnailURL();
       icon.loading = "lazy";
       icon.setAttribute("id", "asset-image-" + item.name);
@@ -194,6 +204,41 @@ this.FolderView = (function() {
       };
     })(this));
     return element;
+  };
+
+  FolderView.prototype.drawMissingWaveform = function(icon, item) {
+    var music;
+    music = item instanceof ProjectMusic;
+    return fetch(item.getURL()).then(function(r) {
+      return r.arrayBuffer();
+    }).then((function(_this) {
+      return function(buffer) {
+        var ctx;
+        ctx = new AudioContext();
+        return ctx.decodeAudioData(buffer, (function(decoded) {
+          var thumbnailer, url;
+          thumbnailer = music ? new SoundThumbnailer(decoded, 192, 64, "hsl(200,80%,60%)") : new SoundThumbnailer(decoded, 96, 64);
+          url = thumbnailer.canvas.toDataURL();
+          item.thumbnail_url = url;
+          icon.src = url;
+          if (ctx.close != null) {
+            ctx.close();
+          }
+          if ((_this.manager.app.project != null) && (_this.manager.app.project.id != null)) {
+            return _this.manager.app.client.sendRequest({
+              name: "write_project_file",
+              project: _this.manager.app.project.id,
+              file: item.file,
+              thumbnail: url.split(",")[1]
+            }, function(msg) {});
+          }
+        }), function() {
+          if (ctx.close != null) {
+            return ctx.close();
+          }
+        });
+      };
+    })(this))["catch"](function() {});
   };
 
   FolderView.prototype.setSelectedFolder = function(folder, current) {
