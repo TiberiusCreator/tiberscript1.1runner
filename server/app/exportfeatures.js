@@ -95,7 +95,7 @@ this.ExportFeatures = (function() {
   ExportFeatures.prototype.addProjectFilesExport = function() {
     return this.webapp.app.get(/^\/[^\/\|\?\&\.]+\/[^\/\|\?\&\.]+\/([^\/\|\?\&\.]+\/)?export\/project\/$/, (function(_this) {
       return function(req, res) {
-        var HH, MM, SS, access, date, dd, f, fn, folders, k, last_modified, len, manager, mm, project, projectInfo, queue, user, yyyy, zip;
+        var HH, MM, SS, access, date, dd, f, files, fn, folders, k, key, last_modified, len, manager, mm, project, projectInfo, queue, ref, user, value, yyyy, zip;
         access = _this.webapp.getProjectAccess(req, res);
         if (access == null) {
           return;
@@ -105,6 +105,15 @@ this.ExportFeatures = (function() {
         manager = _this.webapp.getProjectManager(project);
         folders = _this.getFoldersWithTypes();
         projectInfo = _this.prepareExportProjectInfo(project);
+        if (projectInfo.files != null) {
+          files = {};
+          ref = projectInfo.files;
+          for (key in ref) {
+            value = ref[key];
+            files[/^music\/.*\.wav$/i.test(key) ? key.replace(/\.wav$/i, ".mp3") : key] = value;
+          }
+          projectInfo.files = files;
+        }
         date = new Date();
         if (project.last_modified) {
           date.setTime(project.last_modified);
@@ -151,6 +160,17 @@ this.ExportFeatures = (function() {
                 if (content != null) {
                   name = f.file.replace(/-/g, "/");
                   name = LanguageExtensions.toExportName(name, project.language);
+                  if (folder === "music" && /\.wav$/i.test(f.file)) {
+                    Mp3Encoder.encode(user.id + "/" + project.id + "/music/" + f.file + "@" + f.version + "@" + content.length, content, function(mp3) {
+                      if (mp3 != null) {
+                        zip.folder(folder).file(name.replace(/\.wav$/i, ".mp3"), mp3);
+                      } else {
+                        zip.folder(folder).file(name, content);
+                      }
+                      return queue.next();
+                    });
+                    return;
+                  }
                   zip.folder(folder).file(name, content);
                 }
                 return queue.next();

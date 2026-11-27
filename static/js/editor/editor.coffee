@@ -125,7 +125,10 @@ class @Editor extends Manager
     @MIN_FONT_SIZE = 8
     @MAX_FONT_SIZE = 30
 
-    f = localStorage.getItem("code_editor_font_size")
+    try
+      localStorage.removeItem("code_editor_font_size")
+    catch err
+    f = null
     if f?
       try
         f = parseInt(f)
@@ -136,12 +139,10 @@ class @Editor extends Manager
     document.querySelector("#code-font-minus").addEventListener "click",(event)=>
       @font_size = Math.max(@MIN_FONT_SIZE,@font_size-1)
       @editor.setOptions({ fontSize: @font_size })
-      localStorage.setItem("code_editor_font_size",@font_size)
 
     document.querySelector("#code-font-plus").addEventListener "click",(event)=>
       @font_size = Math.min(@MAX_FONT_SIZE,@font_size+1)
       @editor.setOptions({ fontSize: @font_size })
-      localStorage.setItem("code_editor_font_size",@font_size)
 
     @lib_manager_button = document.querySelector "#manage-libs-button"
     @lib_manager = document.querySelector ".lib-manager-container"

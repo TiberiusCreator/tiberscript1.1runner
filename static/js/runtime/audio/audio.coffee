@@ -54,8 +54,6 @@ class @AudioCore
     if typeof music == "string"
       m = @runtime.music[music.replace(/\//g,"-")]
       if m?
-        for name,other of @runtime.music
-          other.release() if other != m and not other.playing and other.release?
         return m.play(volume,loopit)
 
     return 0

@@ -3,7 +3,7 @@ this.Music = (function() {
     this.audio = audio;
     this.url = url;
     this.tag = new Audio();
-    this.tag.preload = "none";
+    this.tag.preload = "auto";
     this.tag.src = this.url;
     this.tag.addEventListener("error", (function(_this) {
       return function() {

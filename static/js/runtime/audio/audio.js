@@ -103,7 +103,7 @@ this.AudioCore = (function() {
   };
 
   AudioCore.prototype.playMusic = function(music, volume, loopit) {
-    var m, name, other, ref;
+    var m;
     if (volume == null) {
       volume = 1;
     }
@@ -113,13 +113,6 @@ this.AudioCore = (function() {
     if (typeof music === "string") {
       m = this.runtime.music[music.replace(/\//g, "-")];
       if (m != null) {
-        ref = this.runtime.music;
-        for (name in ref) {
-          other = ref[name];
-          if (other !== m && !other.playing && (other.release != null)) {
-            other.release();
-          }
-        }
         return m.play(volume, loopit);
       }
     }

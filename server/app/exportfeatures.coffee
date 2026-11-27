@@ -68,6 +68,11 @@ class @ExportFeatures
       manager = @webapp.getProjectManager(project)
       folders = @getFoldersWithTypes()
       projectInfo = @prepareExportProjectInfo(project)
+      if projectInfo.files?
+        files = {}
+        for key,value of projectInfo.files
+          files[if /^music\/.*\.wav$/i.test(key) then key.replace(/\.wav$/i,".mp3") else key] = value
+        projectInfo.files = files
 
       date = new Date()
       if project.last_modified
@@ -107,6 +112,15 @@ class @ExportFeatures
                   if content?
                     name = f.file.replace(/-/g,"/")
                     name = LanguageExtensions.toExportName(name, project.language)
+
+                    if folder == "music" and /\.wav$/i.test(f.file)
+                      Mp3Encoder.encode "#{user.id}/#{project.id}/music/#{f.file}@#{f.version}@#{content.length}",content,(mp3)=>
+                        if mp3?
+                          zip.folder(folder).file(name.replace(/\.wav$/i,".mp3"),mp3)
+                        else
+                          zip.folder(folder).file(name,content)
+                        queue.next()
+                      return
 
                     zip.folder(folder).file(name,content)
                     #zip.folder(folder).file("#{f.file}.meta", JSON.stringify f)

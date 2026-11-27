@@ -1,7 +1,7 @@
 class @Music
   constructor:(@audio,@url)->
     @tag = new Audio()
-    @tag.preload = "none"
+    @tag.preload = "auto"
     @tag.src = @url
     @tag.addEventListener "error", ()=> Sound.cannotPlay(@url) if not @released and Sound?.cannotPlay? and @tag.error? and @tag.error.code in [3,4]
     @playing = false

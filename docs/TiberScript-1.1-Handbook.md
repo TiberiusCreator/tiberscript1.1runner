@@ -8,7 +8,7 @@
 
 **Special Thanks to:** gilles who created microStudio and created microScript!
 
-> **This is the 1.1 Handbook, checked on 11/24/2026.** It describes TiberScript 1.1 exactly as its engine runs it, and every example in it runs. The 1.1 Tutorial teaches the same things one lesson at a time.
+> **This is the 1.1 Handbook, checked on 11/27/2026.** It describes TiberScript 1.1 exactly as its engine runs it, and every example in it runs. The 1.1 Tutorial teaches the same things one lesson at a time.
 
 ---
 

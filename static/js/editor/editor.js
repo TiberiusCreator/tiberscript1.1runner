@@ -6,7 +6,7 @@ this.Editor = (function(superClass) {
   extend(Editor, superClass);
 
   function Editor(app) {
-    var f;
+    var err, f;
     Editor.__super__.constructor.call(this, app);
     this.language = this.app.languages.microscript;
     this.folder = "ms";
@@ -159,7 +159,12 @@ this.Editor = (function(superClass) {
     this.font_size = 14;
     this.MIN_FONT_SIZE = 8;
     this.MAX_FONT_SIZE = 30;
-    f = localStorage.getItem("code_editor_font_size");
+    try {
+      localStorage.removeItem("code_editor_font_size");
+    } catch (error) {
+      err = error;
+    }
+    f = null;
     if (f != null) {
       try {
         f = parseInt(f);
@@ -174,19 +179,17 @@ this.Editor = (function(superClass) {
     document.querySelector("#code-font-minus").addEventListener("click", (function(_this) {
       return function(event) {
         _this.font_size = Math.max(_this.MIN_FONT_SIZE, _this.font_size - 1);
-        _this.editor.setOptions({
+        return _this.editor.setOptions({
           fontSize: _this.font_size
         });
-        return localStorage.setItem("code_editor_font_size", _this.font_size);
       };
     })(this));
     document.querySelector("#code-font-plus").addEventListener("click", (function(_this) {
       return function(event) {
         _this.font_size = Math.min(_this.MAX_FONT_SIZE, _this.font_size + 1);
-        _this.editor.setOptions({
+        return _this.editor.setOptions({
           fontSize: _this.font_size
         });
-        return localStorage.setItem("code_editor_font_size", _this.font_size);
       };
     })(this));
     this.lib_manager_button = document.querySelector("#manage-libs-button");
