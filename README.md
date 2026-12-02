@@ -4,6 +4,8 @@ TiberScript 1.1 Runner is a game engine and code editor that runs on your own co
 
 It is built on microStudio, the free game engine made by Gilles Pommereuil, with TiberScript 1.1 as its one language. Everything runs locally: a small server on your computer, and the editor in your web browser. You need no account and no internet connection to make and play games.
 
+![The code editor with Hollow Crown running beside its code](docs/images/editor.png)
+
 ## Contents
 
 * [What you need](#what-you-need)
@@ -77,6 +79,8 @@ To stop the Runner, press Control and C in the terminal. To start it again later
 
 4. The game runs beside the code and changes as you type. Use the **Sprites**, **Maps**, **Sounds** and **Music** tabs to make the art and sound of your game.
 
+![The sprite editor](docs/images/sprites.png)
+
 ## Learn TiberScript 1.1
 
 * **Learn** in the main menu opens the TiberScript 1.1 Tutorial: lessons that build up one step at a time, from your first line to a whole game.
@@ -91,6 +95,10 @@ The `examples` folder has five projects. To open one, click **Import Project** o
 * **TiberScript-1.1-Test-Lab.zip**: every part of the language checked and running, page by page. Its last page is Tiber Bench, which measures how fast your computer runs TiberScript.
 * **Hollow-Crown.zip**: a full game of three dungeon floors, a shop and a boss. It uses every built in library, saves, sounds, music and maps, so it is a good place to see how a bigger game is put together.
 * **Star-Dodger.zip**, **Glass-Breaker.zip** and **Garden-Snake.zip**: three small games to play, read and change.
+
+![Hollow Crown's title screen](docs/images/game-title.png)
+
+![Hollow Crown in play](docs/images/game-play.png)
 
 ## Controllers
 
@@ -149,7 +157,7 @@ On the projects page, each project has an **Export** button that saves the whole
 * `server`: the Runner's server, run by `npm start`
 * `static`: the editor and the game engine, including TiberScript 1.1, that run in the browser
 * `templates`: the pages of the editor
-* `docs`: the TiberScript 1.1 Tutorial and Handbook
+* `docs`: the TiberScript 1.1 Tutorial and Handbook, and the pictures in this README
 * `examples`: the example projects to import
 * `config.json`: the settings
 * `LICENSE.txt`: the MIT license
