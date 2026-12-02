@@ -33,7 +33,7 @@ It is built on microStudio, the free game engine made by Gilles Pommereuil, with
 ## Install and run
 
 1. Get the Runner: clone this repository with Git, or download it as a ZIP from its GitHub page and unzip it.
-2. Open a terminal (Terminal on macOS and Linux, PowerShell or Command Prompt on Windows) in the Runner's folder.
+2. Open a terminal in the Runner's folder: Terminal on macOS and Linux, Command Prompt on Windows. To open Command Prompt there, open the folder in File Explorer, type `cmd` in the address bar and press Enter.
 3. Install it once:
 
    ```
@@ -146,6 +146,7 @@ On the projects page, each project has an **Export** button that saves the whole
 ## Problems and fixes
 
 * **`npm` is not found**: install Node.js, then close the terminal and open a new one.
+* **Windows says that running scripts is disabled**: this is PowerShell with the default Windows settings. Use Command Prompt instead, or type `npm.cmd` in place of `npm`.
 * **The page does not open**: check that the terminal still shows the Runner running, and that you opened http://localhost:8081 (or the port in `config.json`).
 * **The port is in use**: another program uses port 8081. Close it, or change the port in `config.json`. Starting a second copy of the Runner on the same port stops the first one.
 * **No sound**: browsers only start sound after you click or press a key in the page.
